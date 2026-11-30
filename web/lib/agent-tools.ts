@@ -2,6 +2,7 @@
 // Không import gì phụ thuộc Node/Next để chạy được ở cả hai nơi.
 import { CATEGORY_ENGINE_TAXONOMY } from './marketplace';
 import { SEO_AREAS, findLandingCategory, landingHref } from './seo-landing';
+import { productKey, productPath } from './slug';
 
 export type ToolCtx = { site: string; get: <T>(path: string) => Promise<T | null> };
 export type ToolResult = { ok: boolean; data: unknown };
@@ -93,14 +94,14 @@ export async function runTool(name: string, args: unknown, ctx: ToolCtx): Promis
     if (!res || !Array.isArray(res.items)) return { ok: false, data: { error: 'Không tải được dữ liệu từ Tất Tần Tật, hãy thử lại sau.' } };
     const items = res.items.map(p => ({
       id: p.id, title: p.title, price_vnd: numericPrice(p.price), price_text: priceText(p), currency: 'VND',
-      location: p.location ?? null, posted_at: p.postedAt ?? null, url: `${site}/products/${String(p.id)}`, image_url: abs(site, p.imageUrl),
+      location: p.location ?? null, posted_at: p.postedAt ?? null, url: `${site}${productPath({ id: String(p.id), title: typeof p.title === 'string' ? p.title : null })}`, image_url: abs(site, p.imageUrl),
     }));
     return { ok: true, data: { total: res.total ?? items.length, count: items.length, items, search_page: q ? `${site}/?q=${encodeURIComponent(q)}` : `${site}/` } };
   }
 
   if (name === 'get_listing') {
-    const id = text(a.id, 64);
-    if (!UUID.test(id)) return { ok: false, data: { error: 'Mã tin không hợp lệ (cần UUID từ search_listings).' } };
+    const id = productKey(text(a.id, 160));
+    if (!UUID.test(id) && !/^[0-9a-f]{8}$/i.test(id)) return { ok: false, data: { error: 'Mã tin không hợp lệ (cần UUID từ search_listings).' } };
     const p = await ctx.get<Obj>(`/products/${encodeURIComponent(id)}`);
     if (!p || typeof p !== 'object') return { ok: false, data: { error: 'Không tìm thấy tin đăng hoặc tin đã bị gỡ.' } };
     const images = Array.isArray(p.images) ? (p.images as unknown[]).map(x => abs(site, x)).filter(Boolean) : p.imageUrl ? [abs(site, p.imageUrl)] : [];
@@ -110,7 +111,7 @@ export async function runTool(name: string, args: unknown, ctx: ToolCtx): Promis
         id: p.id, title: p.title, price_vnd: numericPrice(p.price), price_text: priceText(p), currency: 'VND',
         description: text(p.description, 2000) || null, condition: p.condition ?? null, location: p.location ?? null,
         posted_at: p.postedAt ?? null, images, seller: { name: p.sellerName ?? null, verified: Boolean(p.sellerVerified) },
-        url: `${site}/products/${String(p.id ?? id)}`,
+        url: `${site}${productPath({ id: String(p.id ?? id), title: typeof p.title === 'string' ? p.title : null })}`,
       },
     };
   }

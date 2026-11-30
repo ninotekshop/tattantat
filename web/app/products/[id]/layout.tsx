@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { cache, type ReactNode } from 'react';
+import { permanentRedirect } from 'next/navigation';
 import { getBaseUrl } from '../../../lib/api';
+import { productKey, productPath, productSegment } from '../../../lib/slug';
 
 type P = { id: string; title: string; price: string; description?: string | null; imageUrl?: string; images?: string[]; location?: string; condition?: string | null };
 const site = () => (process.env.NEXT_PUBLIC_SITE_URL || 'https://tattantat.vn').replace(/\/$/, '');
@@ -21,16 +23,19 @@ const load = cache(async (id: string): Promise<P | null> => {
 const clip = (s: string, n: number) => s.replace(/\s+/g, ' ').trim().slice(0, n);
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const p = await load((await params).id);
+  const p = await load(productKey((await params).id));
   if (!p) return { title: 'Tin đăng | Tất Tần Tật', robots: { index: false } };
   const price = /^\d+(\.0+)?$/.test(p.price) ? `${Number(p.price).toLocaleString('vi-VN')}\u00a0đ` : '';
   const title = clip(`${p.title}${price ? ` - ${price}` : ''}`, 70);
   const description = clip(p.description || `${p.title}${p.location ? ` tại ${p.location}` : ''}. Mua bán an toàn trên Tất Tần Tật.`, 160);
-  return { title, description, alternates: { canonical: `${site()}/products/${p.id}` }, openGraph: { title, description, type: 'website', siteName: 'Tất Tần Tật', locale: 'vi_VN', url: `${site()}/products/${p.id}` }, twitter: { card: 'summary_large_image', title, description } };
+  return { title, description, alternates: { canonical: `${site()}${productPath(p)}` }, openGraph: { title, description, type: 'website', siteName: 'Tất Tần Tật', locale: 'vi_VN', url: `${site()}${productPath(p)}` }, twitter: { card: 'summary_large_image', title, description } };
 }
 
 export default async function ProductLayout({ children, params }: { children: ReactNode; params: Promise<{ id: string }> }) {
-  const p = await load((await params).id);
-  const ld = p && /^\d+(\.0+)?$/.test(p.price) ? { '@context': 'https://schema.org', '@type': 'Product', name: p.title, description: clip(p.description ?? p.title, 300), image: p.images?.length ? p.images.map(x => abs(x)) : p.imageUrl ? [abs(p.imageUrl)] : undefined, offers: { '@type': 'Offer', priceCurrency: 'VND', price: Number(p.price), availability: 'https://schema.org/InStock', url: `${site()}/products/${p.id}` } } : null;
+  const param = (await params).id;
+  const p = await load(productKey(param));
+  // Link cũ dạng UUID hoặc slug sai/cũ → chuyển hướng vĩnh viễn sang đường dẫn chuẩn.
+  if (p && param !== productSegment(p)) permanentRedirect(productPath(p));
+  const ld = p && /^\d+(\.0+)?$/.test(p.price) ? { '@context': 'https://schema.org', '@type': 'Product', name: p.title, description: clip(p.description ?? p.title, 300), image: p.images?.length ? p.images.map(x => abs(x)) : p.imageUrl ? [abs(p.imageUrl)] : undefined, offers: { '@type': 'Offer', priceCurrency: 'VND', price: Number(p.price), availability: 'https://schema.org/InStock', url: `${site()}${productPath(p)}` } } : null;
   return <>{ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />}{children}</>;
 }

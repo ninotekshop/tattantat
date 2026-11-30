@@ -19,6 +19,7 @@ import { CATEGORY_ENGINE_TAXONOMY } from '../lib/marketplace';
 import { LocationSelectorModal } from './LocationSelectorModal';
 import { LocationSelection, removeAccents } from '../lib/locations';
 import { hasSale, OldPrice } from './SalePrice';
+import { productPath } from '../lib/slug';
 
 function formatVnd(val: string) {
   return parseInt(val || '0', 10).toLocaleString('vi-VN') + 'đ';
@@ -73,7 +74,7 @@ export function ProductCard({ product, viewMode = 'GRID_4' }: { product: Product
     setHidden(true);
   }
   async function shareProduct() {
-    const url = window.location.origin + '/products/' + product.id;
+    const url = window.location.origin + productPath(product);
     try {
       if (navigator.share) { await navigator.share({ title: product.title, url }); return; }
       await navigator.clipboard.writeText(url);
@@ -157,7 +158,7 @@ export function ProductCard({ product, viewMode = 'GRID_4' }: { product: Product
           <Heart size={18} strokeWidth={2} fill={isFavorite ? 'currentColor' : 'none'} aria-hidden="true" />
         </button>
 
-        <Link href={'/products/' + product.id}>
+        <Link href={productPath(product)}>
           <img
             src={product.imageUrl && !failedImage ? product.imageUrl : '/assets/product-1.jpg'}
             alt={product.title}
@@ -169,7 +170,7 @@ export function ProductCard({ product, viewMode = 'GRID_4' }: { product: Product
       </div>
 
       <div className="card-body">
-        <Link href={'/products/' + product.id} style={{ textDecoration: 'none', color: 'inherit' }}>
+        <Link href={productPath(product)} style={{ textDecoration: 'none', color: 'inherit' }}>
           <h3 className="card-title-full">{product.title}</h3>
           {metadataText && <div className="card-metadata">{metadataText}</div>}
           <div className="price-row">
@@ -211,7 +212,7 @@ export function ProductCard({ product, viewMode = 'GRID_4' }: { product: Product
                 <div onClick={() => { void shareProduct(); setMenuOpen(false); }}>
                   <Ic i={Share2}/>Chia sẻ tin
                 </div>
-                <div onClick={() => { void navigator.clipboard?.writeText(window.location.origin + '/products/' + product.id); flash('Đã sao chép liên kết tin đăng!'); setMenuOpen(false); }}>
+                <div onClick={() => { void navigator.clipboard?.writeText(window.location.origin + productPath(product)); flash('Đã sao chép liên kết tin đăng!'); setMenuOpen(false); }}>
                   <Ic i={Link2}/>Sao chép liên kết
                 </div>
                 <div onClick={() => { hideForMe(); setMenuOpen(false); }}>

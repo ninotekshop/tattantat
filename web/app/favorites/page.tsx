@@ -9,6 +9,7 @@ import { useFavorites } from '../../lib/favorites';
 import { listingPrice } from '../../lib/listings';
 import { VideoBadge } from '../../components/VideoBadge';
 import { hasSale, OldPrice } from '../../components/SalePrice';
+import { productPath } from '../../lib/slug';
 
 type Sort = 'recent' | 'price-asc' | 'price-desc';
 const numericPrice = (p: Product) => (p.priceMode === 'CONTACT' || p.priceMode === 'FREE' ? 0 : Number(String(p.price).replace(/\.0+$/, '')) || 0);
@@ -91,19 +92,19 @@ function Favorites() {
         <div className="fav-grid">
           {shown.map(p => (
             <article className="fav-card" key={p.id}>
-              <Link className="fav-img" href={'/products/' + p.id} aria-label={p.title}>
+              <Link className="fav-img" href={productPath(p)} aria-label={p.title}>
                 <img src={p.imageUrl || '/assets/product-1.jpg'} alt={p.title} loading="lazy"
                   onError={e => { const img = e.currentTarget; if (!img.dataset.fb) { img.dataset.fb = '1'; img.src = '/assets/product-1.jpg'; } }} />
                 <VideoBadge show={p.hasVideo} />
               </Link>
               <button className="fav-remove" title="Bỏ yêu thích" aria-label={'Bỏ yêu thích: ' + p.title} disabled={busyId === p.id} onClick={() => void remove(p.id)}><Heart size={17} /></button>
               <div className="fav-body">
-                <Link className="fav-name" href={'/products/' + p.id}>{p.title}</Link>
+                <Link className="fav-name" href={productPath(p)}>{p.title}</Link>
                 <div className="fav-price">{hasSale(p) && <OldPrice price={p.price} />}{listingPrice({ price: String(hasSale(p) ? p.salePrice : p.price).replace(/\.0+$/, ''), priceMode: p.priceMode || 'FIXED' })}</div>
                 <div className="fav-meta"><MapPin size={14} /><span>{p.location || 'Chưa cập nhật'}</span></div>
                 <div className="fav-foot">
                   <Link className="fav-btn primary" href={'/messages?product=' + encodeURIComponent(p.id)}>Nhắn tin</Link>
-                  <Link className="fav-btn" href={'/products/' + p.id}>Xem tin</Link>
+                  <Link className="fav-btn" href={productPath(p)}>Xem tin</Link>
                 </div>
               </div>
             </article>

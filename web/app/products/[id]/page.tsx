@@ -15,6 +15,7 @@ import { ProductTools } from '../../../components/vertical/ProductTools';
 import TrustBadge from '../../../components/TrustBadge';
 import './listing-detail.css';
 import { hasSale, OldPrice } from '../../../components/SalePrice';
+import { productKey, productPath } from '../../../lib/slug';
 
 function formatCondition(condition?: string | null) {
   if (!condition) return 'Đã qua sử dụng (Tốt)';
@@ -163,7 +164,7 @@ export default function ProductDetailPage() {
     setError(null);
 
     Promise.all([
-      api.product(params.id),
+      api.product(productKey(params.id)),
       api.products('').catch(() => [])
     ])
       .then(([val, list]) => {
@@ -497,7 +498,7 @@ export default function ProductDetailPage() {
             <h3 className="hot-sidebar-title"><Flame color="#ef4444" size={18} /> Tin đang HOT</h3>
             <div className="hot-list">
               {hotProducts.map(hot => (
-                <Link href={'/products/' + hot.id} key={hot.id} className="hot-item-card">
+                <Link href={productPath(hot)} key={hot.id} className="hot-item-card">
                   <img src={hot.imageUrl || '/assets/product-1.jpg'} alt={hot.title} />
                   <div className="hot-item-info">
                     <h4>{hot.title}</h4>
@@ -523,12 +524,12 @@ export default function ProductDetailPage() {
           {relatedProducts.map(rel => (
             <article key={rel.id} className="product-card">
               <div className="card-img">
-                <Link href={'/products/' + rel.id}>
+                <Link href={productPath(rel)}>
                   <img src={rel.imageUrl || '/assets/product-1.jpg'} alt={rel.title} />
                 </Link>
               </div>
               <div className="card-body">
-                <Link href={'/products/' + rel.id} style={{ textDecoration: 'none', color: 'inherit' }}>
+                <Link href={productPath(rel)} style={{ textDecoration: 'none', color: 'inherit' }}>
                   <h3 className="card-title-full">{rel.title}</h3>
                   <div className="price-row">
                     <span className="price">{formatVnd(rel.price)}</span>

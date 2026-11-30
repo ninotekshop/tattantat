@@ -14,6 +14,7 @@ import AddressBook from '../../components/AddressBook';
 import TrustBadge from '../../components/TrustBadge';
 import ReferralCard from '../../components/ReferralCard';
 import { hasSale, OldPrice } from '../../components/SalePrice';
+import { productPath } from '../../lib/slug';
 type Profile = { id: string; full_name: string; avatar_url?: string | null; email: string | null; phone: string | null; phone_verified: boolean };
 type Notice = { id: string; type?: string; title: string; content: string; is_read: boolean; created_at: string; reference_type: string; reference_id: string };
 type Block = { id: string; full_name: string };
@@ -119,11 +120,11 @@ function Account({ session }: { session: WebSession }) {
                 {p.postedAt && <p className="ac-date">Đăng {new Date(p.postedAt).toLocaleDateString('vi-VN')}</p>}
                 {p.status === 'REJECTED' && <p className="ac-hint">Hãy chỉnh sửa và gửi lại để được duyệt.</p>}
                 <div className="ac-actions">
-                  {p.status === 'ACTIVE' && <a className="ac-btn sm" href={'/products/' + p.id}><ExternalLink size={14} />Xem</a>}
+                  {p.status === 'ACTIVE' && <a className="ac-btn sm" href={productPath(p)}><ExternalLink size={14} />Xem</a>}
                   {p.listingId && <a className="ac-btn sm" href={'/sell?listing=' + p.listingId}><Pencil size={14} />Sửa</a>}
                   {p.listingId && <button className="ac-btn sm" disabled={busy} onClick={() => void duplicateListing(p.listingId!)}><Copy size={14} />Sao chép</button>}
                   <span className="ac-break" />
-                  {['ACTIVE', 'HIDDEN'].includes(p.status || '') && <button className="ac-btn sm" disabled={busy} onClick={() => action('/products/' + p.id + '/status', 'PATCH', { status: p.status === 'ACTIVE' ? 'HIDDEN' : 'ACTIVE' })}>{p.status === 'ACTIVE' ? <><EyeOff size={14} />Ẩn</> : <><Eye size={14} />Hiện</>}</button>}
+                  {['ACTIVE', 'HIDDEN'].includes(p.status || '') && <button className="ac-btn sm" disabled={busy} onClick={() => action(productPath(p) + '/status', 'PATCH', { status: p.status === 'ACTIVE' ? 'HIDDEN' : 'ACTIVE' })}>{p.status === 'ACTIVE' ? <><EyeOff size={14} />Ẩn</> : <><Eye size={14} />Hiện</>}</button>}
                   {p.listingId && <button className="ac-btn sm danger" disabled={busy} onClick={() => { if (window.confirm('Xóa tin "' + (p.title || '') + '"? Tin sẽ biến mất khỏi trang và không thể tự khôi phục.')) void action('/listings/' + p.listingId, 'DELETE'); }}><Trash2 size={14} />Xóa</button>}
                 </div>
               </div></article>; })}</div>

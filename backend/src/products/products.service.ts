@@ -47,7 +47,15 @@ export class ProductsService {
     void this.database.query('UPDATE products SET view_count=view_count+1 WHERE id=$1', [productId]).catch(() => undefined);
   }
 
-  async detail(id: string, viewerId?: string, viewerKey?: string) {
+  /** Cho phép mở tin bằng mã ngắn 8 ký tự đầu của UUID (dùng trong đường dẫn thân thiện SEO). */
+  private async resolveProductId(id: string): Promise<string> {
+    if (!/^[0-9a-f]{8}$/i.test(id)) return id;
+    const r = await this.database.query<{ id: string }>(`SELECT id FROM products WHERE id::text LIKE $1 AND deleted_at IS NULL ORDER BY created_at LIMIT 1`, [id.toLowerCase() + '%']);
+    return r.rows[0]?.id ?? id;
+  }
+
+  async detail(rawId: string, viewerId?: string, viewerKey?: string) {
+    const id = await this.resolveProductId(rawId);
     const result = await this.database.query<ProductRow & { images: string[] }>(
       `SELECT p.id, p.title, p.price::text, p.address, p.created_at, p.status::text, p.seller_id, p.description,
        CASE WHEN EXISTS(SELECT 1 FROM listings lc WHERE lc.product_id=p.id) THEN (SELECT lc.published_snapshot->'data'->>'condition' FROM listings lc WHERE lc.product_id=p.id LIMIT 1) ELSE p.condition::text END AS condition,

@@ -1,11 +1,12 @@
 import type { MetadataRoute } from 'next';
 import { CATEGORY_ENGINE_TAXONOMY } from '../lib/marketplace';
 import { SEO_AREAS, findLandingCategory, landingHref, serverApiGet, siteUrl } from '../lib/seo-landing';
+import { productPath } from '../lib/slug';
 
 // Tạo lại khi có yêu cầu (không đóng băng lúc build - khi đó backend chưa chạy nên danh sách tin bị rỗng).
 export const dynamic = 'force-dynamic';
 
-type Row = { id: string; updated: string; cats?: string[]; areas?: string[] };
+type Row = { id: string; title?: string | null; updated: string; cats?: string[]; areas?: string[] };
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const site = siteUrl();
@@ -33,6 +34,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...fixed,
     ...[...landing].map(([path, lastModified]) => ({ url: site + path, lastModified, changeFrequency: 'daily' as const, priority: 0.8 })),
-    ...rows.map(p => ({ url: `${site}/products/${p.id}`, lastModified: new Date(p.updated), changeFrequency: 'weekly' as const, priority: 0.7 })),
+    ...rows.map(p => ({ url: `${site}${productPath(p)}`, lastModified: new Date(p.updated), changeFrequency: 'weekly' as const, priority: 0.7 })),
   ];
 }

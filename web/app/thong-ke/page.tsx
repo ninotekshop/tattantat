@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { MemberArea } from '../../components/MemberArea';
 import { memberRequest } from '../../lib/api';
 import { moneyLabel } from '../../lib/order-ui';
+import { productPath } from '../../lib/slug';
 
 type Stats = {
   days: number;
@@ -48,7 +49,7 @@ function StatsView() {
       </div>
       <div className="bl-card"><h3 style={{ marginTop: 0 }}>Tin nổi bật</h3>
         <div style={{ overflowX: 'auto' }}><table className="bl-tbl"><thead><tr><th>Tin</th><th>Lượt xem</th><th>Chat</th><th>Đơn</th></tr></thead><tbody>
-          {data.topListings.map(t => <tr key={t.id}><td><a href={`/products/${t.id}`}>{t.title}</a><div style={{ fontSize: 12, color: '#71817b' }}>{t.status}</div></td><td>{Number(t.views).toLocaleString('vi-VN')}</td><td>{t.chats}</td><td>{t.orders}</td></tr>)}
+          {data.topListings.map(t => <tr key={t.id}><td><a href={productPath(t)}>{t.title}</a><div style={{ fontSize: 12, color: '#71817b' }}>{t.status}</div></td><td>{Number(t.views).toLocaleString('vi-VN')}</td><td>{t.chats}</td><td>{t.orders}</td></tr>)}
           {!data.topListings.length && <tr><td colSpan={4} style={{ textAlign: 'center', color: '#71817b', padding: 24 }}>Chưa có tin đăng.</td></tr>}
         </tbody></table></div>
       </div>

@@ -9,6 +9,7 @@ import { readSession } from '../../lib/auth';
 import { vndShort, PROPERTY_VERTICAL, VEHICLE_VERTICAL, type FilterDef } from '../../lib/verticals';
 import './vertical.css';
 import { MoneyInput } from '../MoneyInput';
+import { productPath } from '../../lib/slug';
 
 type Item = Product & { attrs?: Record<string, unknown>; sellerVerified?: boolean };
 type Vals = Record<string, { min?: string; max?: string; eq?: string }>;
@@ -63,7 +64,7 @@ export function VerticalSearch({ kind }: { kind: 'property' | 'vehicle' }) {
     <div className="vt-grid">{items.map(it => {
       const price = /^\d+(\.0+)?$/.test(it.price) ? Number(it.price) : null;
       const chips = hl.map(h => { const v = it.attrs?.[h.key]; return v === undefined || v === '' || v === null ? null : `${typeof v === 'number' ? v.toLocaleString('vi-VN') : String(v)}${h.unit ? ' ' + h.unit : ''}${h.key === 'bedrooms' ? ' PN' : ''}`; }).filter(Boolean) as string[];
-      return <Link key={it.id} href={`/products/${it.id}`} className="vt-card">
+      return <Link key={it.id} href={productPath(it)} className="vt-card">
         <div className="vt-img" style={{ backgroundImage: it.imageUrl ? `url(${it.imageUrl})` : undefined, position: 'relative' }}><VideoBadge show={(it as any).hasVideo} /></div>
         <div className="vt-body"><div className="vt-title">{it.title}</div><div className="vt-price">{price !== null ? vndShort(price) : 'Thỏa thuận'}</div>
           {!!chips.length && <div className="vt-chips">{chips.map(c => <span key={c}>{c}</span>)}</div>}

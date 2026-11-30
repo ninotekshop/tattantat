@@ -1,5 +1,6 @@
 // Dữ liệu có cấu trúc schema.org (JSON-LD) cho toàn site và trang chủ.
 import { APP_LINKS, APP_NAME, COMPANY, SAME_AS, SITE_DESCRIPTION, SITE_NAME, SITE_SLOGAN } from './site-info';
+import { productPath } from './slug';
 
 export const orgId = (site: string) => `${site}/#organization`;
 export const websiteId = (site: string) => `${site}/#website`;
@@ -67,7 +68,7 @@ export function listingsItemList(site: string, items: OfferItem[], name: string)
     name,
     numberOfItems: items.length,
     itemListElement: items.map((p, i) => {
-      const url = `${site}/products/${p.id}`;
+      const url = `${site}${productPath(p)}`;
       const priced = NUMERIC_PRICE.test(p.price);
       return {
         '@type': 'ListItem',

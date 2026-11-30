@@ -3,6 +3,7 @@ import { CATEGORY_ENGINE_TAXONOMY } from './marketplace';
 import { SEO_AREAS, findLandingCategory, landingHref } from './seo-landing';
 import { APP_LINKS, COMPANY, INFO_PAGES, SITE_DESCRIPTION, SITE_NAME, SITE_SLOGAN } from './site-info';
 import { numericPrice, priceText, runTool, type ToolCtx } from './agent-tools';
+import { productPath } from './slug';
 
 type Obj = Record<string, unknown>;
 
@@ -26,7 +27,7 @@ export function robotsTxt(site: string): string {
 const md = (s: unknown) => String(s ?? '').replace(/[\[\]]/g, '').replace(/\s+/g, ' ').trim();
 
 function listingLines(site: string, items: Obj[]): string[] {
-  return items.map(p => `- [${md(p.title)}](${site}/products/${String(p.id)}) | ${priceText(p)} | ${md(p.location) || 'Chưa cập nhật'}`);
+  return items.map(p => `- [${md(p.title)}](${site}${productPath({ id: String(p.id), title: typeof p.title === 'string' ? p.title : null })}) | ${priceText(p)} | ${md(p.location) || 'Chưa cập nhật'}`);
 }
 
 const agentSection = (site: string) => [

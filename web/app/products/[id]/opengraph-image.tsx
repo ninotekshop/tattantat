@@ -2,6 +2,7 @@ import { ImageResponse } from 'next/og';
 import { readFile } from 'fs/promises';
 import path from 'path';
 import { getBaseUrl } from '../../../lib/api';
+import { productKey } from '../../../lib/slug';
 
 export const alt = 'Tin đăng trên Tất Tần Tật';
 export const size = { width: 1200, height: 630 };
@@ -49,7 +50,7 @@ async function logo(): Promise<string | null> {
 
 /** Ảnh chia sẻ 1200x630: ảnh sản phẩm bên trái, logo Tất Tần Tật bên phải. */
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
-  const p = await product((await params).id);
+  const p = await product(productKey((await params).id));
   const [photo, logoSrc] = await Promise.all([dataUrl(abs(p?.images?.[0] ?? p?.imageUrl)), logo()]);
   const logoNode = logoSrc ? <img src={logoSrc} width={440} height={126} style={{ objectFit: 'contain' }} alt="" /> : null;
 

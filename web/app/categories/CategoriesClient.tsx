@@ -10,6 +10,7 @@ import { api, type Product } from '../../lib/api';
 import { VideoBadge } from '../../components/VideoBadge';
 import { hasSale, OldPrice } from '../../components/SalePrice';
 import { formatVnd, CATEGORY_ENGINE_TAXONOMY, LISTING_INTENTS, ParentCategorySpec, SubCategorySpec } from '../../lib/marketplace';
+import { productPath } from '../../lib/slug';
 
 /** Hàng cuộn ngang có nút mũi tên trái/phải để duyệt danh mục (ẩn khi đã ở đầu/cuối). */
 function ScrollRow({ children }: { children: ReactNode }) {
@@ -65,7 +66,7 @@ function ProductCard({ product }: { product: Product }) {
           <Heart size={18} strokeWidth={2} fill={isFavorite ? 'currentColor' : 'none'} aria-hidden="true" />
         </button>
 
-        <Link href={'/products/' + product.id}>
+        <Link href={productPath(product)}>
           <img
             src={product.imageUrl || '/assets/product-1.jpg'}
             alt={product.title}
@@ -79,7 +80,7 @@ function ProductCard({ product }: { product: Product }) {
       </div>
 
       <div className="card-body">
-        <Link href={'/products/' + product.id} style={{textDecoration:'none', color:'inherit'}}>
+        <Link href={productPath(product)} style={{textDecoration:'none', color:'inherit'}}>
           <h3 className="card-title-full">{product.title}</h3>
           <div className="price-row">
             {hasSale(product) && <OldPrice price={product.price} />}<span className="price">{product.priceMode==='CONTACT' ? 'LIÊN HỆ' : product.priceMode==='FREE' ? 'TẶNG MIỄN PHÍ' : formatVnd(hasSale(product) ? product.salePrice! : product.price)}</span>
