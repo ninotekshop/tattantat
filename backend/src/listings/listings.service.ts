@@ -546,9 +546,14 @@ export class ListingsService {
     if(!row) throw new NotFoundException('Không tìm thấy tin đăng.');
     const owner=viewerId===row.seller_id&&!publicView;
     if(!owner) await this.requirePublic(row,viewerId);
-    const data=owner?row.data:publicData(row.published_snapshot!.data,row.published_snapshot!.template);
+    let data=owner?row.data:publicData(row.published_snapshot!.data,row.published_snapshot!.template);
     const template=owner?row.template_snapshot:row.published_snapshot!.template;
     const media=await this.mediaPayload(id,data,owner);
+    if(owner) {
+      // Loại khỏi bản nháp các ảnh/video đã mất file để chủ tin không bị đăng lại tệp hỏng.
+      const present=new Set(media.map(item=>item.id));
+      data={...data,images:(data.images??[]).filter(mediaId=>present.has(mediaId)),videos:(data.videos??[]).filter(mediaId=>present.has(mediaId))};
+    }
     return envelope({id:row.id,categoryId:row.category_id,revision:owner?row.revision:undefined,status:owner?row.status:'PUBLISHED',productId:row.product_id,template,data,media,owner});
   }
 
