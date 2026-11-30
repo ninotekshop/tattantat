@@ -552,7 +552,11 @@ export class ListingsService {
     if(owner) {
       // Loại khỏi bản nháp các ảnh/video đã mất file để chủ tin không bị đăng lại tệp hỏng.
       const present=new Set(media.map(item=>item.id));
-      data={...data,images:(data.images??[]).filter(mediaId=>present.has(mediaId)),videos:(data.videos??[]).filter(mediaId=>present.has(mediaId))};
+      const cleaned={...data,images:(data.images??[]).filter(mediaId=>present.has(mediaId)),videos:(data.videos??[]).filter(mediaId=>present.has(mediaId))};
+      const changed=(cleaned.images?.length??0)!==(data.images?.length??0)||(cleaned.videos?.length??0)!==(data.videos?.length??0);
+      data=cleaned;
+      // Ghi lại bản nháp đã lọc (giữ nguyên revision) để lần đăng tiếp theo không đăng lại tệp hỏng.
+      if(changed) await this.db.query('UPDATE listings SET data=$2::jsonb WHERE id=$1 AND revision=$3',[id,JSON.stringify(data),row.revision]).catch(()=>undefined);
     }
     return envelope({id:row.id,categoryId:row.category_id,revision:owner?row.revision:undefined,status:owner?row.status:'PUBLISHED',productId:row.product_id,template,data,media,owner});
   }
