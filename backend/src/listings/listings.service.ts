@@ -566,7 +566,11 @@ export class ListingsService {
       const ids=owner?[...(data[kind]??[]),...rows.map(item=>item.id).filter(id=>!data[kind]?.includes(id))]:data[kind]??[];
       for(const mediaId of ids) {
         const item=rows.find(row=>row.id===mediaId);
-        if(item) result.push({id:item.id,kind,url:owner?await this.media.signed(item.storage_key):this.mediaPath(id,item.id)});
+        if(!item) continue;
+        if(!owner) { result.push({id:item.id,kind,url:this.mediaPath(id,item.id)}); continue; }
+        // Chủ tin: nếu file trong kho đã mất thì bỏ qua mục đó để vẫn mở được tin và tải lại ảnh mới.
+        try { result.push({id:item.id,kind,url:await this.media.signed(item.storage_key)}); }
+        catch { console.warn('[ListingMedia] Bỏ qua '+kind+' thiếu file, listing='+id+', media='+item.id); }
       }
     }
     return result;
