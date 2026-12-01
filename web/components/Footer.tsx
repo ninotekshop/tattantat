@@ -2,6 +2,7 @@
 
 import { Ic } from './Ic';
 import Link from 'next/link';
+import { POLICIES, COMPANY } from '../lib/policies';
 import { ShieldCheck, Zap, Headphones, Tag, BadgeCheck } from 'lucide-react';
 
 function FacebookIcon() {
@@ -200,6 +201,19 @@ export function Footer() {
             </Link>
           </div>
         </div>
+      </div>
+
+      {/* CHÍNH SÁCH VÀ QUY CHẾ + THÔNG TIN CHỦ QUẢN (theo NĐ 248/2026/NĐ-CP) */}
+      <div className="shell footer-policies" style={{ padding: '16px 0', borderTop: '1px solid rgba(148,163,184,.35)', fontSize: 13 }}>
+        <strong style={{ display: 'block', marginBottom: 8 }}>Chính sách và quy chế</strong>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 18px' }}>
+          {POLICIES.map(p => <Link key={p.href} href={p.href}>{p.title.replace('Chính sách tiếp nhận và giải quyết khiếu nại', 'Giải quyết khiếu nại')}</Link>)}
+          <Link href="/terms">Điều khoản sử dụng</Link>
+          <Link href="/posting-rules">Quy định đăng tin</Link>
+        </div>
+        <p style={{ margin: '10px 0 0', lineHeight: 1.6 }}>
+          Chủ quản sàn: <b>{COMPANY.name}</b> · MST {COMPANY.taxCode} · Trụ sở: {COMPANY.address} · Người đại diện: {COMPANY.representative} ({COMPANY.position})
+        </p>
       </div>
 
       {/* FOOTER BOTTOM */}

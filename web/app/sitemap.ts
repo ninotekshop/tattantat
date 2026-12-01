@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { CATEGORY_ENGINE_TAXONOMY } from '../lib/marketplace';
 import { SEO_AREAS, findLandingCategory, landingHref, serverApiGet, siteUrl } from '../lib/seo-landing';
+import { EXTRA_POLICIES } from '../lib/policies';
 import { productPath } from '../lib/slug';
 
 // Tạo lại khi có yêu cầu (không đóng băng lúc build - khi đó backend chưa chạy nên danh sách tin bị rỗng).
@@ -13,7 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const fixed: MetadataRoute.Sitemap = [
     ...['', '/bat-dong-san', '/o-to'].map(p => ({ url: site + p, changeFrequency: 'daily' as const, priority: p === '' ? 1 : 0.8 })),
     ...CATEGORY_ENGINE_TAXONOMY.map(c => ({ url: `${site}/categories?cat=${encodeURIComponent(c.key)}`, changeFrequency: 'daily' as const, priority: 0.8 })),
-    ...['/about', '/contact', '/safety-guide', '/posting-rules', '/terms', '/privacy', '/regulations'].map(p => ({ url: site + p, changeFrequency: 'monthly' as const, priority: 0.3 })),
+    ...['/about', '/contact', '/safety-guide', '/posting-rules', '/terms', '/privacy', '/regulations', '/dispute-resolution', ...EXTRA_POLICIES.map(p => p.href)].map(p => ({ url: site + p, changeFrequency: 'monthly' as const, priority: 0.3 })),
   ];
   const rows = await serverApiGet<Row[]>('/search/sitemap', 3600, 5000);
   if (!Array.isArray(rows)) return fixed;
