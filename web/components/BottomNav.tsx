@@ -10,8 +10,8 @@ export function BottomNav() {
 
   const navItems = [
     { name: "Trang chủ", href: "/", icon: Home },
-    { name: "Danh mục", href: "/categories", icon: Grid },
-    { name: "Đăng bán", href: "/sell", icon: PlusCircle },
+    { name: "Danh mục", href: "/danh-muc", icon: Grid },
+    { name: "Đăng bán", href: "/dang-tin", icon: PlusCircle },
     { name: "Tin nhắn", href: "/messages", icon: MessageSquare },
     { name: "Tài khoản", href: "/account", icon: User },
   ];

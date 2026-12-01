@@ -245,7 +245,7 @@ export function ListingManagementPage({
         </div>
 
         <Link
-          href="/sell"
+          href="/dang-tin"
           target="_blank"
           style={{
             background: '#00a65a',

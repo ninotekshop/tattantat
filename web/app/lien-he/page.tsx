@@ -7,7 +7,7 @@ import { APP_LINKS, COMPANY, SITE_NAME } from '../../lib/site-info';
 export const metadata: Metadata = {
   title: 'Liên hệ - Tất Tần Tật',
   description: `Liên hệ ${SITE_NAME}: email ${COMPANY.email}, hotline CSKH ${COMPANY.phoneDisplay}, địa chỉ ${COMPANY.addressLine}.`,
-  alternates: { canonical: siteUrl() + '/contact' },
+  alternates: { canonical: siteUrl() + '/lien-he' },
 };
 
 const row: React.CSSProperties = { margin: '0 0 10px', fontSize: 15, color: '#334155', lineHeight: 1.7 };
@@ -35,10 +35,10 @@ export default function ContactPage() {
 
         <section style={{ marginBottom: 28 }}>
           <h2 style={{ fontSize: 18, fontWeight: 700, color: '#0f172a', margin: '0 0 12px' }}>Trợ giúp nhanh</h2>
-          <p style={row}><Link href="/safety-guide" style={link}>An toàn giao dịch</Link>: mẹo mua bán an toàn, nhận biết dấu hiệu lừa đảo.</p>
-          <p style={row}><Link href="/posting-rules" style={link}>Quy định đăng tin</Link>: nội dung được phép và bị cấm.</p>
+          <p style={row}><Link href="/an-toan-giao-dich" style={link}>An toàn giao dịch</Link>: mẹo mua bán an toàn, nhận biết dấu hiệu lừa đảo.</p>
+          <p style={row}><Link href="/quy-dinh-dang-tin" style={link}>Quy định đăng tin</Link>: nội dung được phép và bị cấm.</p>
           <p style={row}><Link href="/dispute-resolution" style={link}>Giải quyết khiếu nại</Link>: gửi báo cáo vi phạm và theo dõi xử lý.</p>
-          <p style={row}><Link href="/about" style={link}>Giới thiệu</Link> · <Link href="/terms" style={link}>Điều khoản sử dụng</Link> · <Link href="/privacy" style={link}>Chính sách bảo mật</Link> · <Link href="/regulations" style={link}>Quy chế hoạt động</Link></p>
+          <p style={row}><Link href="/gioi-thieu" style={link}>Giới thiệu</Link> · <Link href="/dieu-khoan" style={link}>Điều khoản sử dụng</Link> · <Link href="/privacy" style={link}>Chính sách bảo mật</Link> · <Link href="/regulations" style={link}>Quy chế hoạt động</Link></p>
         </section>
 
         <section>

@@ -1120,7 +1120,7 @@ export function ListingWizard() {
                     {pendingReview && (
                       <Link href="/account?section=listings" className="lf-primary" style={{ textDecoration: 'none' }}>Xem tin của tôi <Ic i={ArrowRight} after /></Link>
                     )}
-                    <Link href="/sell" className="lf-secondary" style={{ textDecoration: 'none' }} onClick={() => { if (typeof window !== 'undefined') window.setTimeout(() => window.location.reload(), 0); }}>Đăng thêm tin nữa</Link>
+                    <Link href="/dang-tin" className="lf-secondary" style={{ textDecoration: 'none' }} onClick={() => { if (typeof window !== 'undefined') window.setTimeout(() => window.location.reload(), 0); }}>Đăng thêm tin nữa</Link>
                   </div>
                   <ul className="lf-win-tips">
                     <li><Ic i={Sparkles} size={16} /> Đăng nhiều tin hơn để khách hàng dễ tìm thấy bạn — người bán đăng đều đặn thường bán nhanh hơn.</li>

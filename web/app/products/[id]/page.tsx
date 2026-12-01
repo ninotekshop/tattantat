@@ -314,8 +314,8 @@ export default function ProductDetailPage() {
       {/* BREADCRUMB CẤU TRÚC RÕ RÀNG: Trang chủ / Danh mục cha / Danh mục con / Tên sản phẩm */}
       <nav className="detail-breadcrumb">
         <Link href="/">Trang chủ</Link> /
-        <Link href={`/categories?cat=${catPath.parent.slug}`}>{catPath.parent.name}</Link> /
-        <Link rel="nofollow" href={`/categories?cat=${catPath.parent.slug}&sub=${catPath.sub.slug}`}>{catPath.sub.name}</Link> /
+        <Link href={`/danh-muc?cat=${catPath.parent.slug}`}>{catPath.parent.name}</Link> /
+        <Link rel="nofollow" href={`/danh-muc?cat=${catPath.parent.slug}&sub=${catPath.sub.slug}`}>{catPath.sub.name}</Link> /
         <span>{product.title}</span>
       </nav>
 
@@ -439,7 +439,7 @@ export default function ProductDetailPage() {
 
               {readSession()?.user.id === product.sellerId ? (
                 <div className="seller-actions">
-                  <Link href={product.listingId ? '/sell?listing=' + encodeURIComponent(product.listingId) : '/account'} className="btn-chat-primary" style={{ textDecoration: 'none', color: '#fff', fontSize: 14 }}>
+                  <Link href={product.listingId ? '/dang-tin?listing=' + encodeURIComponent(product.listingId) : '/account'} className="btn-chat-primary" style={{ textDecoration: 'none', color: '#fff', fontSize: 14 }}>
                     <Pencil size={18} /> Sửa tin đăng
                   </Link>
                   <Link href="/account" className="btn-buy-secondary" style={{ textDecoration: 'none', color: '#0f172a', fontSize: 14 }}>
@@ -523,7 +523,7 @@ export default function ProductDetailPage() {
                 </Link>
               ))}
             </div>
-            <Link href="/categories" className="hot-view-more">Xem thêm tin HOT <Ic i={ArrowRight} after/></Link>
+            <Link href="/danh-muc" className="hot-view-more">Xem thêm tin HOT <Ic i={ArrowRight} after/></Link>
           </div>
         </aside>
       </div>
@@ -532,7 +532,7 @@ export default function ProductDetailPage() {
       <section className="related-listings-section white-card-box" style={{ marginTop: 24 }}>
         <div className="section-title">
           <h2><Flame size={20} color="#00a65a" /> Tin liên quan</h2>
-          <Link href="/categories" className="view-all">Xem thêm tin tương tự <Ic i={ArrowRight} after/></Link>
+          <Link href="/danh-muc" className="view-all">Xem thêm tin tương tự <Ic i={ArrowRight} after/></Link>
         </div>
 
         <div className="products-grid-4">

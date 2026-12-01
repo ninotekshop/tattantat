@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Copy, Eye, EyeOff, Folde
 import { DynamicField } from '../../listings/DynamicField';
 import { Field, ListingError, Template, listingRequest, priceLabels, visible } from '../../../lib/listings';
 import { validateTemplate } from '../../../../backend/src/listings/listing-domain';
-import '../../../app/sell/listing-form.css';
+import '../../../app/dang-tin/listing-form.css';
 import './form-builder.css';
 import { MoneyInput } from '../../MoneyInput';
 

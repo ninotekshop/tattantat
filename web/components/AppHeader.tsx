@@ -68,7 +68,7 @@ export function AppHeader() {
           </Link>
 
           {/* MOBILE HEADER SEARCH BAR */}
-          <div className="mobile-header-search" onClick={() => router.push('/categories')}>
+          <div className="mobile-header-search" onClick={() => router.push('/danh-muc')}>
             <Search size={16} color="#00a65a" />
             <input
               type="text"
@@ -91,7 +91,7 @@ export function AppHeader() {
           </nav>
 
           <div className="top-actions">
-            <button onClick={() => requireAuth('/sell')} className="topbar-sell-cta desktop-only-btn" style={{ cursor: 'pointer', border: 'none' }}>
+            <button onClick={() => requireAuth('/dang-tin')} className="topbar-sell-cta desktop-only-btn" style={{ cursor: 'pointer', border: 'none' }}>
               <PlusCircle size={18} className="topbar-sell-icon" /> ĐĂNG TIN MIỄN PHÍ
             </button>
 

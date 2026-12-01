@@ -13,8 +13,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const site = siteUrl();
   const fixed: MetadataRoute.Sitemap = [
     ...['', '/bat-dong-san', '/o-to'].map(p => ({ url: site + p, changeFrequency: 'daily' as const, priority: p === '' ? 1 : 0.8 })),
-    ...CATEGORY_ENGINE_TAXONOMY.map(c => ({ url: `${site}/categories?cat=${encodeURIComponent(c.key)}`, changeFrequency: 'daily' as const, priority: 0.8 })),
-    ...['/about', '/contact', '/safety-guide', '/posting-rules', '/terms', '/privacy', '/regulations', '/dispute-resolution', ...EXTRA_POLICIES.map(p => p.href)].map(p => ({ url: site + p, changeFrequency: 'monthly' as const, priority: 0.3 })),
+    ...CATEGORY_ENGINE_TAXONOMY.map(c => ({ url: `${site}/danh-muc?cat=${encodeURIComponent(c.key)}`, changeFrequency: 'daily' as const, priority: 0.8 })),
+    ...['/gioi-thieu', '/lien-he', '/an-toan-giao-dich', '/quy-dinh-dang-tin', '/dieu-khoan', '/privacy', '/regulations', '/dispute-resolution', ...EXTRA_POLICIES.map(p => p.href)].map(p => ({ url: site + p, changeFrequency: 'monthly' as const, priority: 0.3 })),
   ];
   const rows = await serverApiGet<Row[]>('/search/sitemap', 3600, 5000);
   if (!Array.isArray(rows)) return fixed;

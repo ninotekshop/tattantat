@@ -14,7 +14,7 @@ export function ProductActions({ product }: { product: Product }) {
   function requireLogin() { if (readSession()) return true; router.push('/login?next=' + encodeURIComponent('/products/' + product.id)); return false; }
   async function perform(action: () => Promise<void>) { if (busy || !requireLogin()) return; setBusy(true); setError(''); setMessage(''); try { await action(); } catch (e) { setError(e instanceof Error ? e.message : 'Thao tác chưa thành công.'); } finally { setBusy(false); } }
   return <section className="member-page" style={{ margin: '20px 0', padding: 0, minHeight: 0 }} aria-label="Thao tác tin đăng">
-    {owner ? <a className="member-button" href={product.listingId ? '/sell?listing=' + product.listingId : '/account'}>Quản lý tin đăng</a> : <div className="member-actions">
+    {owner ? <a className="member-button" href={product.listingId ? '/dang-tin?listing=' + product.listingId : '/account'}>Quản lý tin đăng</a> : <div className="member-actions">
       <a className="member-button member-primary" href={'/messages?product=' + encodeURIComponent(product.id)}>Nhắn người bán</a>
       {(!product.priceMode || product.priceMode === 'FIXED') && <a className="member-button" href={'/checkout/' + product.id}>Mua ngay</a>}
       <button disabled={busy} aria-pressed={saved} onClick={() => perform(async () => { await toggle(product.id); })}>{saved ? 'Bỏ yêu thích' : 'Lưu yêu thích'}</button>

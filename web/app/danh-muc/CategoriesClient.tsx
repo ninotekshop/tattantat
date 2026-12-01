@@ -99,7 +99,7 @@ function SubCategoryButton({ sub, parentIcon, parentKey, selectedSubSlug, select
   return (
     <Link
       rel="nofollow"
-      href={`/categories?cat=${parentKey}&sub=${sub.slug}&intent=${selectedIntent}`}
+      href={`/danh-muc?cat=${parentKey}&sub=${sub.slug}&intent=${selectedIntent}`}
       style={{
         display: 'flex',
         alignItems: 'center',
@@ -160,7 +160,7 @@ function CategoryEngineContent() {
       {/* BREADCRUMB CẤU TRÚC RÕ RÀNG: Trang chủ / Danh mục cha / Danh mục con */}
       <nav style={{ fontSize: 13.5, color: '#64748b', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <Link href="/" style={{ color: '#475569', textDecoration: 'none' }}>Trang chủ</Link> /
-        <Link href={`/categories?cat=${parentCat.key}`} style={{ color: selectedSubSlug ? '#475569' : '#00a65a', textDecoration: 'none', fontWeight: 600 }}>{parentCat.label}</Link>
+        <Link href={`/danh-muc?cat=${parentCat.key}`} style={{ color: selectedSubSlug ? '#475569' : '#00a65a', textDecoration: 'none', fontWeight: 600 }}>{parentCat.label}</Link>
         {activeSubCat && (
           <>
              / <span style={{ color: '#00a65a', fontWeight: 600 }}>{activeSubCat.name}</span>
@@ -175,7 +175,7 @@ function CategoryEngineContent() {
             <Link
               key={intent.code}
               rel="nofollow"
-              href={`/categories?cat=${parentCat.key}&intent=${intent.code}`}
+              href={`/danh-muc?cat=${parentCat.key}&intent=${intent.code}`}
               style={{
                 background: selectedIntent === intent.code ? '#00a65a' : '#f1f5f9',
                 color: selectedIntent === intent.code ? '#ffffff' : '#334155',
@@ -202,7 +202,7 @@ function CategoryEngineContent() {
             <Link
               key={cat.key}
               data-active={parentCat.key === cat.key}
-              href={`/categories?cat=${cat.key}`}
+              href={`/danh-muc?cat=${cat.key}`}
               style={{
                 flex: '0 0 95px',
                 display: 'flex',

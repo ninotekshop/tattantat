@@ -59,7 +59,7 @@ function Inner({ session, children }: { session: WebSession; children: ReactNode
           <span><Phone size={15} />{me?.phone || 'Chưa có số điện thoại'}{me?.phone_verified && <em className="ac-ok"><BadgeCheck size={14} />Đã xác minh</em>}</span>
         </div>
       </div>
-      <Link className="ac-post" href="/sell"><PlusCircle size={18} />Đăng tin</Link>
+      <Link className="ac-post" href="/dang-tin"><PlusCircle size={18} />Đăng tin</Link>
     </header>}
     <div className="ac-layout">
       <aside className="ac-side" aria-label="Khu vực cá nhân">

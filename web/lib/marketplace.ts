@@ -267,7 +267,7 @@ export const categoryGroups = CATEGORY_ENGINE_TAXONOMY.map(cat => ({
   tone: cat.tone
 }));
 
-export const categoryHref = (key: string) => '/categories?cat=' + encodeURIComponent(key);
+export const categoryHref = (key: string) => '/danh-muc?cat=' + encodeURIComponent(key);
 
 export function formatVnd(value: string) {
   const match = /^(\d+)(?:\.0+)?$/.exec(value);

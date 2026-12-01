@@ -26,11 +26,11 @@ export const APP_LINKS = {
 export const SAME_AS: string[] = [APP_LINKS.android, APP_LINKS.ios];
 
 export const INFO_PAGES: { path: string; title: string; desc: string }[] = [
-  { path: '/about', title: 'Giới thiệu', desc: 'Tất Tần Tật là gì, tầm nhìn và sứ mệnh' },
-  { path: '/contact', title: 'Liên hệ', desc: 'Email, hotline và địa chỉ công ty' },
-  { path: '/posting-rules', title: 'Quy định đăng tin', desc: 'Nội dung được phép và bị cấm khi đăng tin' },
-  { path: '/safety-guide', title: 'An toàn giao dịch', desc: 'Hướng dẫn mua bán an toàn' },
-  { path: '/terms', title: 'Điều khoản sử dụng', desc: 'Điều khoản sử dụng dịch vụ' },
+  { path: '/gioi-thieu', title: 'Giới thiệu', desc: 'Tất Tần Tật là gì, tầm nhìn và sứ mệnh' },
+  { path: '/lien-he', title: 'Liên hệ', desc: 'Email, hotline và địa chỉ công ty' },
+  { path: '/quy-dinh-dang-tin', title: 'Quy định đăng tin', desc: 'Nội dung được phép và bị cấm khi đăng tin' },
+  { path: '/an-toan-giao-dich', title: 'An toàn giao dịch', desc: 'Hướng dẫn mua bán an toàn' },
+  { path: '/dieu-khoan', title: 'Điều khoản sử dụng', desc: 'Điều khoản sử dụng dịch vụ' },
   { path: '/privacy', title: 'Chính sách bảo mật', desc: 'Cách dữ liệu cá nhân được thu thập và bảo vệ' },
   { path: '/regulations', title: 'Quy chế hoạt động', desc: 'Quy chế hoạt động của sàn' },
   { path: '/dispute-resolution', title: 'Giải quyết khiếu nại', desc: 'Quy trình xử lý khiếu nại và tranh chấp' },

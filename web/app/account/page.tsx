@@ -59,7 +59,7 @@ function Account({ session }: { session: WebSession }) {
   }
   async function duplicateListing(listingId: string) {
     if (busy) return; setBusy(true); setError('');
-    try { const r = await memberRequest<{ id: string }>('/listings/' + listingId + '/duplicate', 'POST'); window.location.href = '/sell?listing=' + r.id; }
+    try { const r = await memberRequest<{ id: string }>('/listings/' + listingId + '/duplicate', 'POST'); window.location.href = '/dang-tin?listing=' + r.id; }
     catch (e) { setError(e instanceof Error ? e.message : 'Chưa sao chép được tin.'); setBusy(false); }
   }
   async function uploadAvatar(file?: File) {
@@ -111,8 +111,8 @@ function Account({ session }: { session: WebSession }) {
           {section === 'addresses' && <AddressBook />}
 
           {section === 'listings' && <>
-            <div className="ac-bar"><h2>Tin đã đăng <small>{products.length}</small></h2><a className="ac-btn primary" href="/sell"><PlusCircle size={16} />Đăng tin / tiếp tục bản nháp ({drafts.length})</a></div>
-            {!error && !products.length && <div className="ac-empty"><FileText size={34} /><h3>Bạn chưa có tin đăng</h3><p>Đăng tin đầu tiên để bắt đầu bán hàng trên Tất Tần Tật.</p><a className="ac-btn primary" href="/sell">Đăng tin ngay</a></div>}
+            <div className="ac-bar"><h2>Tin đã đăng <small>{products.length}</small></h2><a className="ac-btn primary" href="/dang-tin"><PlusCircle size={16} />Đăng tin / tiếp tục bản nháp ({drafts.length})</a></div>
+            {!error && !products.length && <div className="ac-empty"><FileText size={34} /><h3>Bạn chưa có tin đăng</h3><p>Đăng tin đầu tiên để bắt đầu bán hàng trên Tất Tần Tật.</p><a className="ac-btn primary" href="/dang-tin">Đăng tin ngay</a></div>}
             <div className="ac-grid">{products.map(p => { const st = STATUS[p.status || ''] ?? { label: p.status || '', cls: 'mute' }; return <article className="ac-item" key={p.id}>
               <div className="ac-thumb">{p.imageUrl ? <img src={p.imageUrl} alt={p.title} loading="lazy" /> : <FileText size={30} />}<span className={'ac-chip ' + st.cls}>{st.label}</span></div>
               <div className="ac-item-b"><h3>{p.title}</h3>
@@ -121,7 +121,7 @@ function Account({ session }: { session: WebSession }) {
                 {p.status === 'REJECTED' && <p className="ac-hint">Hãy chỉnh sửa và gửi lại để được duyệt.</p>}
                 <div className="ac-actions">
                   {p.status === 'ACTIVE' && <a className="ac-btn sm" href={productPath(p)}><ExternalLink size={14} />Xem</a>}
-                  {p.listingId && <a className="ac-btn sm" href={'/sell?listing=' + p.listingId}><Pencil size={14} />Sửa</a>}
+                  {p.listingId && <a className="ac-btn sm" href={'/dang-tin?listing=' + p.listingId}><Pencil size={14} />Sửa</a>}
                   {p.listingId && <button className="ac-btn sm" disabled={busy} onClick={() => void duplicateListing(p.listingId!)}><Copy size={14} />Sao chép</button>}
                   <span className="ac-break" />
                   {['ACTIVE', 'HIDDEN'].includes(p.status || '') && <button className="ac-btn sm" disabled={busy} onClick={() => action(productPath(p) + '/status', 'PATCH', { status: p.status === 'ACTIVE' ? 'HIDDEN' : 'ACTIVE' })}>{p.status === 'ACTIVE' ? <><EyeOff size={14} />Ẩn</> : <><Eye size={14} />Hiện</>}</button>}

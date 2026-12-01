@@ -147,7 +147,7 @@ const disputes: Policy = {
       `Email: ${C.email}.`,
       `Điện thoại CSKH: ${C.phone}.`,
       `Trực tiếp tại trụ sở: ${C.address}, trong giờ hành chính.`,
-      'Mẫu liên hệ trực tuyến tại trang /contact.',
+      'Mẫu liên hệ trực tuyến tại trang /lien-he.',
     ] },
     { h: '2. Thông tin cần cung cấp', ul: ['Họ tên, thông tin liên hệ, mã đơn hàng hoặc đường dẫn tin đăng liên quan.', 'Mô tả sự việc, yêu cầu mong muốn.', 'Bằng chứng (hình ảnh, video, tin nhắn, chứng từ thanh toán) nếu có.'] },
     { h: '3. Thời hạn xử lý', ul: [

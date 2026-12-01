@@ -17,7 +17,7 @@ export function MobileBottomNav() {
         <Compass size={22} />
         <span>Quản lý tin</span>
       </Link>
-      <Link href="/sell" className="mobile-nav-fab" aria-label="Đăng tin">
+      <Link href="/dang-tin" className="mobile-nav-fab" aria-label="Đăng tin">
         <div className="fab-circle">
           <Plus size={28} color="#fff" />
         </div>

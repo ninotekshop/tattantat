@@ -505,14 +505,14 @@ export function MarketplaceHome({ query = '', group = '', sort = '', view = '', 
       {/* FLOATING BANNERS */}
       {activeBanners.leftBanner && (
         <div className="floating-banner left-floating-banner">
-          <Link href="/sell">
+          <Link href="/dang-tin">
             <img src={activeBanners.leftBanner} alt="Quảng cáo Tất Tần Tật" />
           </Link>
         </div>
       )}
       {activeBanners.rightBanner && (
         <div className="floating-banner right-floating-banner">
-          <Link href="/sell">
+          <Link href="/dang-tin">
             <img src={activeBanners.rightBanner} alt="Quảng cáo Tất Tần Tật" />
           </Link>
         </div>
@@ -627,7 +627,7 @@ export function MarketplaceHome({ query = '', group = '', sort = '', view = '', 
               {cats.map((cat) => (
                 <Link
                   key={cat.slug}
-                  href={cat.slug === 'all' ? '/categories' : `/categories?cat=${cat.slug}`}
+                  href={cat.slug === 'all' ? '/danh-muc' : `/danh-muc?cat=${cat.slug}`}
                   className="category-card-3d-large"
                 >
                   <img src={cat.img} alt={cat.name} className="cat-3d-img-large" />

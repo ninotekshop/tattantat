@@ -174,7 +174,7 @@ export function contactMarkdown(site: string): string {
     `- Email hỗ trợ: ${COMPANY.email}`,
     `- Hotline CSKH: ${COMPANY.phoneDisplay}`,
     `- Địa chỉ: ${COMPANY.addressLine}`,
-    `- Trang HTML: ${site}/contact`,
+    `- Trang HTML: ${site}/lien-he`,
     '',
   ].join('\n');
 }

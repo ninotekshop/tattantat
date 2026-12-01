@@ -937,7 +937,7 @@ export default function AdminDashboardPage() {
       title: '',
       position: 'Hero Banner (Trang chủ)',
       imageUrl: '',
-      targetUrl: '/sell',
+      targetUrl: '/dang-tin',
       expiryDate: '2026-12-31',
       status: 'ACTIVE',
     });
@@ -1374,7 +1374,7 @@ export default function AdminDashboardPage() {
 
               <div>
                 <label style={{display:'block', fontSize:13, fontWeight:600, marginBottom:4, color:'#334155'}}>Liên kết khi click (Target URL)</label>
-                <input type="text" value={formBanner.targetUrl} onChange={e => setFormBanner({...formBanner, targetUrl:e.target.value})} placeholder="/sell" style={{width:'100%', padding:'10px 12px', borderRadius:8, border:'1px solid #cbd5e1', fontSize:14}} />
+                <input type="text" value={formBanner.targetUrl} onChange={e => setFormBanner({...formBanner, targetUrl:e.target.value})} placeholder="/dang-tin" style={{width:'100%', padding:'10px 12px', borderRadius:8, border:'1px solid #cbd5e1', fontSize:14}} />
               </div>
 
               <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:12}}>

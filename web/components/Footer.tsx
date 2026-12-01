@@ -97,12 +97,12 @@ export function Footer() {
           <div className="footer-col">
             <h4 className="footer-heading">Mua bán</h4>
             <ul className="footer-links">
-              <li><Link href="/categories">Danh mục sản phẩm</Link></li>
+              <li><Link href="/danh-muc">Danh mục sản phẩm</Link></li>
               <li><Link rel="nofollow" href="/?sort=newest">Tin mới đăng</Link></li>
               <li><Link rel="nofollow" href="/?sort=popular">Sản phẩm nổi bật</Link></li>
               <li><Link rel="nofollow" href="/?sort=nearby">Gần bạn (GPS)</Link></li>
               <li><Link rel="nofollow" href="/favorites">Yêu thích</Link></li>
-              <li><Link href="/sell" className="highlight-link">Đăng tin miễn phí</Link></li>
+              <li><Link href="/dang-tin" className="highlight-link">Đăng tin miễn phí</Link></li>
             </ul>
           </div>
 
@@ -110,12 +110,12 @@ export function Footer() {
           <div className="footer-col">
             <h4 className="footer-heading">Hỗ trợ</h4>
             <ul className="footer-links">
-              <li><Link href="/about">Trung tâm trợ giúp</Link></li>
-              <li><Link href="/posting-rules">Hướng dẫn đăng tin</Link></li>
-              <li><Link href="/safety-guide">An toàn giao dịch</Link></li>
-              <li><Link href="/posting-rules">Quy định đăng tin</Link></li>
+              <li><Link href="/gioi-thieu">Trung tâm trợ giúp</Link></li>
+              <li><Link href="/quy-dinh-dang-tin">Hướng dẫn đăng tin</Link></li>
+              <li><Link href="/an-toan-giao-dich">An toàn giao dịch</Link></li>
+              <li><Link href="/quy-dinh-dang-tin">Quy định đăng tin</Link></li>
               <li><Link href="/dispute-resolution">Báo cáo vi phạm</Link></li>
-              <li><Link href="/contact">Liên hệ hỗ trợ</Link></li>
+              <li><Link href="/lien-he">Liên hệ hỗ trợ</Link></li>
             </ul>
           </div>
 
@@ -123,9 +123,9 @@ export function Footer() {
           <div className="footer-col">
             <h4 className="footer-heading">Về Tất Tần Tật</h4>
             <ul className="footer-links">
-              <li><Link href="/about">Giới thiệu</Link></li>
-              <li><Link href="/contact">Liên hệ</Link></li>
-              <li><Link href="/terms">Điều khoản sử dụng</Link></li>
+              <li><Link href="/gioi-thieu">Giới thiệu</Link></li>
+              <li><Link href="/lien-he">Liên hệ</Link></li>
+              <li><Link href="/dieu-khoan">Điều khoản sử dụng</Link></li>
               <li><Link href="/privacy">Chính sách bảo mật</Link></li>
               <li><Link href="/regulations">Quy chế hoạt động</Link></li>
               <li><Link href="/dispute-resolution">Giải quyết khiếu nại</Link></li>
@@ -174,7 +174,7 @@ export function Footer() {
 
           {/* 4 MENU LINKS IN 2x2 GRID */}
           <div className="mobile-footer-grid-2x2">
-            <Link href="/about">Về Tất Tần Tật</Link>
+            <Link href="/gioi-thieu">Về Tất Tần Tật</Link>
             <Link href="/privacy">Chính sách bảo mật</Link>
             <Link href="/regulations">Quy chế hoạt động</Link>
             <Link href="/dispute-resolution">Giải quyết tranh chấp</Link>
@@ -208,8 +208,8 @@ export function Footer() {
         <strong style={{ display: 'block', marginBottom: 8 }}>Chính sách và quy chế</strong>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 18px' }}>
           {POLICIES.map(p => <Link key={p.href} href={p.href}>{p.title.replace('Chính sách tiếp nhận và giải quyết khiếu nại', 'Giải quyết khiếu nại')}</Link>)}
-          <Link href="/terms">Điều khoản sử dụng</Link>
-          <Link href="/posting-rules">Quy định đăng tin</Link>
+          <Link href="/dieu-khoan">Điều khoản sử dụng</Link>
+          <Link href="/quy-dinh-dang-tin">Quy định đăng tin</Link>
         </div>
         <p style={{ margin: '10px 0 0', lineHeight: 1.6 }}>
           Chủ quản sàn: <b>{COMPANY.name}</b> · MST {COMPANY.taxCode} · Trụ sở: {COMPANY.address} · Người đại diện: {COMPANY.representative} ({COMPANY.position})

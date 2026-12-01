@@ -37,7 +37,7 @@ export function siteGraph(site: string) {
         telephone: COMPANY.phone,
         address: { '@type': 'PostalAddress', streetAddress: COMPANY.street, addressLocality: COMPANY.locality, addressRegion: COMPANY.region, addressCountry: COMPANY.country },
         areaServed: { '@type': 'Country', name: 'Việt Nam' },
-        contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer support', email: COMPANY.email, telephone: COMPANY.phone, availableLanguage: ['vi'], areaServed: COMPANY.country, url: `${site}/contact` }],
+        contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer support', email: COMPANY.email, telephone: COMPANY.phone, availableLanguage: ['vi'], areaServed: COMPANY.country, url: `${site}/lien-he` }],
         sameAs: SAME_AS,
       },
       {
@@ -91,7 +91,7 @@ export function contactPageNode(site: string) {
     '@context': 'https://schema.org',
     '@type': 'ContactPage',
     name: `Liên hệ ${SITE_NAME}`,
-    url: `${site}/contact`,
+    url: `${site}/lien-he`,
     isPartOf: { '@id': websiteId(site) },
     mainEntity: { '@id': orgId(site) },
   };

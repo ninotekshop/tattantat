@@ -138,7 +138,7 @@ export function AuthModal({ isOpen, onClose, initialMode = 'LOGIN', onSuccess }:
     }
   }, []);
 
-  if (welcome) return <WelcomeDialog name={fullName} onSell={() => finishWelcome('/sell')} onExplore={() => finishWelcome('/')} />;
+  if (welcome) return <WelcomeDialog name={fullName} onSell={() => finishWelcome('/dang-tin')} onExplore={() => finishWelcome('/')} />;
   if (!isOpen) return null;
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -648,7 +648,7 @@ export function AuthModal({ isOpen, onClose, initialMode = 'LOGIN', onSuccess }:
                   </div>
                   <label style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12, color: '#475569', marginTop: 4, cursor: 'pointer' }}>
                     <input type="checkbox" checked={termsAgreed} onChange={e => setTermsAgreed(e.target.checked)} style={{ marginTop: 2 }} />
-                    <span>Tôi đồng ý với <Link href="/terms" style={{ color: '#00a65a', textDecoration: 'underline' }}>Điều khoản sử dụng</Link> và <Link href="/privacy" style={{ color: '#00a65a', textDecoration: 'underline' }}>Chính sách bảo mật</Link> của Tất Tần Tật.</span>
+                    <span>Tôi đồng ý với <Link href="/dieu-khoan" style={{ color: '#00a65a', textDecoration: 'underline' }}>Điều khoản sử dụng</Link> và <Link href="/privacy" style={{ color: '#00a65a', textDecoration: 'underline' }}>Chính sách bảo mật</Link> của Tất Tần Tật.</span>
                   </label>
                   <button type="submit" disabled={loading} style={{ background: '#00a65a', color: '#ffffff', padding: '12px', borderRadius: 12, border: 'none', fontSize: 15, fontWeight: 700, cursor: 'pointer', marginTop: 8, boxShadow: '0 4px 12px rgba(0,166,90,0.25)' }}>
                     {loading ? 'Đang tạo tài khoản...' : 'Tạo tài khoản ngay'}

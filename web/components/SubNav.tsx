@@ -8,7 +8,7 @@ import { InfoDialog } from './InfoDialog';
 export function SubNav() {
   const pathname = usePathname();
   return <nav className="subnav" aria-label="Điều hướng chính">
-    <Link href="/categories" className="nav-categories"><Menu size={21} /> Danh mục <ChevronDown size={13} /></Link>
+    <Link href="/danh-muc" className="nav-categories"><Menu size={21} /> Danh mục <ChevronDown size={13} /></Link>
     <div className="subnav-links">
       <Link href="/" className={pathname === '/' ? 'active' : ''}><House size={16} fill="currentColor" /> Trang chủ</Link>
       <Link rel="nofollow" href="/?sort=newest#products">Tin mới</Link>

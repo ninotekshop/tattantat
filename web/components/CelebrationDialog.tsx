@@ -13,13 +13,13 @@ const CFG: Record<CelebrationKind, Cfg> = {
   buy: { icon: ShoppingBag, grad: 'linear-gradient(135deg,#00a65a,#14b8a6 60%,#facc15)', title: 'Giao dịch mua hoàn tất!', sub: 'Cảm ơn bạn đã mua sắm trên Tất Tần Tật',
     message: 'Chúc bạn thật hài lòng với món hàng mới và có những trải nghiệm tuyệt vời. Một lời đánh giá của bạn sẽ giúp người bán thêm uy tín và cộng đồng mua sắm an tâm hơn.', primary: ['Tiếp tục mua sắm', '/'], secondary: ['Xem đơn hàng', null] },
   sell: { icon: PackageCheck, grad: 'linear-gradient(135deg,#f59e0b,#ef4444 70%,#a855f7)', title: 'Chúc mừng bạn đã bán thành công!', sub: 'Cảm ơn bạn là người bán uy tín của Tất Tần Tật',
-    message: 'Mỗi giao dịch thành công là một bước tiến cho cửa hàng của bạn. Chúc bạn ngày càng đắt khách, chốt đơn thật nhanh và doanh thu thật nhiều!', primary: ['Đăng thêm tin bán', '/sell'], secondary: ['Xem đơn hàng', null] },
+    message: 'Mỗi giao dịch thành công là một bước tiến cho cửa hàng của bạn. Chúc bạn ngày càng đắt khách, chốt đơn thật nhanh và doanh thu thật nhiều!', primary: ['Đăng thêm tin bán', '/dang-tin'], secondary: ['Xem đơn hàng', null] },
   topup: { icon: Wallet, grad: 'linear-gradient(135deg,#0ea5e9,#00a65a 70%,#facc15)', title: 'Nạp ví thành công!', sub: 'Cảm ơn bạn đã tin tưởng Tất Tần Tật',
     message: 'Số dư đã sẵn sàng để bạn mua gói đăng tin, đẩy tin nổi bật. Chúc bạn bán hàng thật nhanh, thật nhiều!', primary: ['Mua gói ngay', '/goi-dich-vu'], secondary: ['Đóng', null] },
   plan: { icon: BadgeCheck, grad: 'linear-gradient(135deg,#7c3aed,#3b82f6 60%,#14b8a6)', title: 'Kích hoạt gói thành công!', sub: 'Cảm ơn bạn đã đồng hành cùng Tất Tần Tật',
-    message: 'Giờ bạn có thể đăng tin thoải mái hơn, tiếp cận nhiều khách hàng hơn. Chúc bạn bán đắt hàng và gặt hái thật nhiều thành công!', primary: ['Đăng tin ngay', '/sell'], secondary: ['Xem ví & gói', null] },
+    message: 'Giờ bạn có thể đăng tin thoải mái hơn, tiếp cận nhiều khách hàng hơn. Chúc bạn bán đắt hàng và gặt hái thật nhiều thành công!', primary: ['Đăng tin ngay', '/dang-tin'], secondary: ['Xem ví & gói', null] },
   promo: { icon: Rocket, grad: 'linear-gradient(135deg,#ef4444,#f59e0b 60%,#facc15)', title: 'Đẩy tin thành công!', sub: 'Tin của bạn sắp được nhiều người nhìn thấy hơn',
-    message: 'Cảm ơn bạn đã sử dụng dịch vụ của Tất Tần Tật. Chúc tin đăng của bạn thu hút thật nhiều người mua và chốt đơn thật nhanh!', primary: ['Đăng thêm tin', '/sell'], secondary: ['Đóng', null] },
+    message: 'Cảm ơn bạn đã sử dụng dịch vụ của Tất Tần Tật. Chúc tin đăng của bạn thu hút thật nhiều người mua và chốt đơn thật nhanh!', primary: ['Đăng thêm tin', '/dang-tin'], secondary: ['Đóng', null] },
 };
 
 /** Popup chúc mừng sau khi hoàn thành giao dịch mua, bán, nạp ví, mua gói. */

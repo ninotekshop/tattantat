@@ -66,7 +66,7 @@ function RegisterContent() {
 
   return (
     <main className="shell" style={{ marginTop: 32, marginBottom: 56, display: 'flex', justifyContent: 'center' }}>
-      {welcome && <WelcomeDialog name={fullName} onSell={() => router.replace('/sell')} onExplore={() => router.replace('/')} />}
+      {welcome && <WelcomeDialog name={fullName} onSell={() => router.replace('/dang-tin')} onExplore={() => router.replace('/')} />}
       <div className="white-card-box" style={{ width: '100%', maxWidth: 480, padding: '32px 28px', borderRadius: 24, boxShadow: '0 12px 36px rgba(0,0,0,0.06)' }}>
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
           <Link href="/">
@@ -171,7 +171,7 @@ function RegisterContent() {
 
           <label style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12.5, color: '#475569', marginTop: 4, cursor: 'pointer', lineHeight: 1.5 }}>
             <input type="checkbox" checked={termsAgreed} onChange={e => setTermsAgreed(e.target.checked)} style={{ marginTop: 3 }} />
-            <span>Tôi đồng ý với <Link href="/terms" style={{ color: '#00a65a', textDecoration: 'underline' }}>Điều khoản sử dụng</Link> và <Link href="/privacy" style={{ color: '#00a65a', textDecoration: 'underline' }}>Chính sách bảo mật</Link> của Tất Tần Tật.</span>
+            <span>Tôi đồng ý với <Link href="/dieu-khoan" style={{ color: '#00a65a', textDecoration: 'underline' }}>Điều khoản sử dụng</Link> và <Link href="/privacy" style={{ color: '#00a65a', textDecoration: 'underline' }}>Chính sách bảo mật</Link> của Tất Tần Tật.</span>
           </label>
 
           <button

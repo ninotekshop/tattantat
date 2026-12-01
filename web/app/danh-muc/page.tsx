@@ -13,7 +13,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
     return {
       title: 'Danh mục sản phẩm | Tất Tần Tật',
       description: 'Duyệt tất cả danh mục mua bán trên Tất Tần Tật: nhà đất, xe cộ, đồ điện tử, thời trang, thú cưng, dịch vụ và nhiều hơn nữa.',
-      alternates: { canonical: `${site()}/categories?cat=${CATEGORY_ENGINE_TAXONOMY[0].key}` },
+      alternates: { canonical: `${site()}/danh-muc?cat=${CATEGORY_ENGINE_TAXONOMY[0].key}` },
     };
   }
   const sub = cat.subCategories.find(s => s.slug === str(p.sub));
@@ -22,7 +22,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
   return {
     title: `${name} - Mua bán ${cat.label.toLowerCase()} | Tất Tần Tật`,
     description: `Tin đăng ${sub ? sub.name.toLowerCase() : cat.label.toLowerCase()} mới nhất, giá tốt, gần bạn trên Tất Tần Tật. Mua bán an toàn, đăng tin miễn phí.`,
-    alternates: { canonical: `${site()}/categories?cat=${cat.key}` },
+    alternates: { canonical: `${site()}/danh-muc?cat=${cat.key}` },
     robots: hasFilter ? { index: false, follow: true } : undefined,
   };
 }

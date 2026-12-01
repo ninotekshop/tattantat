@@ -53,7 +53,7 @@ export default async function LandingPage({ params }: { params: Params }) {
   const total = data?.total ?? 0;
   const where = area ? ` tại ${area.label}` : '';
   const site = siteUrl();
-  const browseHref = `/categories?cat=${encodeURIComponent(target.parent.key)}${target.sub ? `&sub=${encodeURIComponent(target.sub.slug)}` : ''}`;
+  const browseHref = `/danh-muc?cat=${encodeURIComponent(target.parent.key)}${target.sub ? `&sub=${encodeURIComponent(target.sub.slug)}` : ''}`;
   const crumbs = [
     { name: 'Trang chủ', url: site + '/' },
     { name: target.parent.label, url: site + landingHref(target.parent.slug) },
@@ -93,7 +93,7 @@ export default async function LandingPage({ params }: { params: Params }) {
       ) : (
         <div style={{ padding: 40, textAlign: 'center', color: '#64748b', background: '#f8fafc', borderRadius: 12, border: '1px dashed #cbd5e1' }}>
           <p style={{ margin: '0 0 14px' }}>Chưa có tin {target.name.toLowerCase()}{where}. Bạn có món cần bán? Đăng tin miễn phí chỉ trong một phút.</p>
-          <Link href="/sell" style={{ ...chip, background: '#00a65a', color: '#fff', borderColor: '#00a65a' }}>Đăng tin miễn phí</Link>
+          <Link href="/dang-tin" style={{ ...chip, background: '#00a65a', color: '#fff', borderColor: '#00a65a' }}>Đăng tin miễn phí</Link>
         </div>
       )}
       {total > items.length && (

@@ -45,7 +45,7 @@ export default function AboutPage() {
 
           <div style={{ marginTop: 24, paddingTop: 20, borderTop: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
             <span style={{ fontSize: 14, color: '#64748b' }}>Trụ sở chính: Quy Nhơn, Bình Định, Việt Nam</span>
-            <Link href="/sell" style={{ background: '#00a65a', color: '#fff', padding: '10px 24px', borderRadius: 999, textDecoration: 'none', fontWeight: 700, fontSize: 14 }}>
+            <Link href="/dang-tin" style={{ background: '#00a65a', color: '#fff', padding: '10px 24px', borderRadius: 999, textDecoration: 'none', fontWeight: 700, fontSize: 14 }}>
               ĐĂNG TIN NGAY
             </Link>
           </div>

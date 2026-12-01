@@ -51,7 +51,7 @@ export default function PricingPage() {
     <div className="bl-grid plans">
       {!shown.some(p => planLabel(p.name) === FREE_PLAN_LABEL) && <div className="bl-plan tier-free"><div className="name">{FREE_PLAN_LABEL}</div><div className="bl-price">0 đ</div>
         <ul><li>Đăng tối đa 10 tin cùng lúc</li><li>Hiển thị tin cơ bản</li><li>Chat trực tiếp với người mua</li></ul>
-        <Link href="/sell" className="bl-btn">Đăng tin ngay</Link></div>}
+        <Link href="/dang-tin" className="bl-btn">Đăng tin ngay</Link></div>}
       {shown.map(plan => {
         const perks = featureList(plan.features);
         return <div key={plan.id} className={`bl-plan tier-${planTier(plan.name)} ${plan.id === popular ? 'hot' : ''}`}>
