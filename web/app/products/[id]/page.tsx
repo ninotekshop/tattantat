@@ -381,7 +381,7 @@ export default function ProductDetailPage() {
                   </div>
                 )}
 
-                <h1 className="detail-title">{product.title}</h1>
+                <h2 className="detail-title">{product.title}</h2>
 
                 <div className="detail-price-box">
                   {hasSale(product) && <OldPrice price={product.price} />}

@@ -27,7 +27,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!p) return { title: 'Tin đăng | Tất Tần Tật', robots: { index: false } };
   const price = /^\d+(\.0+)?$/.test(p.price) ? `${Number(p.price).toLocaleString('vi-VN')}\u00a0đ` : '';
   const title = clip(`${p.title}${price ? ` - ${price}` : ''}`, 70);
-  const description = clip(p.description || `${p.title}${p.location ? ` tại ${p.location}` : ''}. Mua bán an toàn trên Tất Tần Tật.`, 160);
+  const lead = `${p.title}${price ? ` giá ${price}` : ''}${p.location ? ` tại ${p.location}` : ''}.`;
+  const description = clip(p.description ? `${lead} ${p.description}` : `${lead} Mua bán an toàn trên Tất Tần Tật.`, 160);
   return { title, description, alternates: { canonical: `${site()}${productPath(p)}` }, openGraph: { title, description, type: 'website', siteName: 'Tất Tần Tật', locale: 'vi_VN', url: `${site()}${productPath(p)}` }, twitter: { card: 'summary_large_image', title, description } };
 }
 
@@ -37,5 +38,7 @@ export default async function ProductLayout({ children, params }: { children: Re
   // Link cũ dạng UUID hoặc slug sai/cũ → chuyển hướng vĩnh viễn sang đường dẫn chuẩn.
   if (p && param !== productSegment(p)) permanentRedirect(productPath(p));
   const ld = p && /^\d+(\.0+)?$/.test(p.price) ? { '@context': 'https://schema.org', '@type': 'Product', name: p.title, description: clip(p.description ?? p.title, 300), image: p.images?.length ? p.images.map(x => abs(x)) : p.imageUrl ? [abs(p.imageUrl)] : undefined, offers: { '@type': 'Offer', priceCurrency: 'VND', price: Number(p.price), availability: 'https://schema.org/InStock', url: `${site()}${productPath(p)}` } } : null;
-  return <>{ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />}{children}</>;
+  const shownPrice = p && /^\d+(\.0+)?$/.test(p.price) ? `${Number(p.price).toLocaleString('vi-VN')}\u00a0đ` : '';
+  // Bản tóm tắt cho trình thu thập: trang chi tiết được dựng ở trình duyệt nên HTML máy chủ không có tiêu đề/giá/mô tả. Nội dung giống hệt phần hiển thị cho người dùng.
+  return <>{p && <div style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}><h1>{p.title}</h1>{shownPrice && <p>Giá: {shownPrice}</p>}{p.location && <p>Khu vực: {p.location}</p>}{p.description && <p>{p.description}</p>}</div>}{ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />}{children}</>;
 }
