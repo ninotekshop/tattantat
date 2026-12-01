@@ -27,7 +27,7 @@ export class ProductsService {
     const result = await this.database.query<ProductRow>(
       `SELECT p.id, p.title, p.price::text, p.address, p.created_at, p.status::text, p.seller_id, p.listing_price_mode, p.sale_price::text AS sale_price, p.is_featured AS is_featured, (COALESCE(u.is_verified,false) AND COALESCE(u.phone_verified,false)) AS seller_verified, u.full_name AS seller_name, CASE WHEN u.avatar_url LIKE 'data:%' THEN NULL ELSE u.avatar_url END AS seller_avatar,
        (SELECT url FROM product_images WHERE product_id = p.id ORDER BY sort_order LIMIT 1) AS image_url,
-       EXISTS(SELECT 1 FROM listings lv WHERE lv.product_id=p.id AND CASE WHEN jsonb_typeof(lv.published_snapshot->'data'->'videos')='array' THEN jsonb_array_length(lv.published_snapshot->'data'->'videos')>0 ELSE false END) AS has_video
+       EXISTS(SELECT 1 FROM listings lv WHERE lv.product_id=p.id AND (CASE WHEN jsonb_typeof(lv.published_snapshot->'data'->'videos')='array' THEN jsonb_array_length(lv.published_snapshot->'data'->'videos')>0 ELSE false END OR CASE WHEN jsonb_typeof(lv.published_snapshot->'data'->'videoLinks')='array' THEN jsonb_array_length(lv.published_snapshot->'data'->'videoLinks')>0 ELSE false END)) AS has_video
        FROM products p JOIN users u ON u.id = p.seller_id
        WHERE p.status = 'ACTIVE' AND p.deleted_at IS NULL AND ($1 = '' OR p.title ILIKE '%' || $1 || '%')
          AND ($2::bigint IS NULL OR p.category_id IN (WITH RECURSIVE tree AS (SELECT id FROM categories WHERE id=$2::bigint UNION SELECT c.id FROM categories c JOIN tree t ON c.parent_id=t.id) SELECT id FROM tree))
@@ -65,7 +65,7 @@ export class ProductsService {
        COALESCE((SELECT jsonb_agg(url ORDER BY sort_order) FROM product_images WHERE product_id = p.id), '[]'::jsonb) AS images,
        COALESCE((SELECT lc.published_snapshot->'data'->'videos' FROM listings lc WHERE lc.product_id=p.id LIMIT 1), '[]'::jsonb) AS video_ids,
        COALESCE((SELECT lc.published_snapshot->'data'->'videoLinks' FROM listings lc WHERE lc.product_id=p.id LIMIT 1), '[]'::jsonb) AS video_links,
-       EXISTS(SELECT 1 FROM listings lv WHERE lv.product_id=p.id AND CASE WHEN jsonb_typeof(lv.published_snapshot->'data'->'videos')='array' THEN jsonb_array_length(lv.published_snapshot->'data'->'videos')>0 ELSE false END) AS has_video
+       EXISTS(SELECT 1 FROM listings lv WHERE lv.product_id=p.id AND (CASE WHEN jsonb_typeof(lv.published_snapshot->'data'->'videos')='array' THEN jsonb_array_length(lv.published_snapshot->'data'->'videos')>0 ELSE false END OR CASE WHEN jsonb_typeof(lv.published_snapshot->'data'->'videoLinks')='array' THEN jsonb_array_length(lv.published_snapshot->'data'->'videoLinks')>0 ELSE false END)) AS has_video
        FROM products p JOIN users u ON u.id = p.seller_id
        WHERE p.id = $1 AND (p.status = 'ACTIVE' OR p.seller_id = $2::uuid) AND p.deleted_at IS NULL
          AND NOT EXISTS (SELECT 1 FROM user_blocks b WHERE $2::uuid IS NOT NULL AND ((b.blocker_id=$2::uuid AND b.blocked_id=p.seller_id) OR (b.blocker_id=p.seller_id AND b.blocked_id=$2::uuid)))`, [id, viewerId ?? null],

@@ -112,7 +112,7 @@ export class SearchService implements OnModuleInit {
       this.db.query(`SELECT p.id, p.title, p.price::text, p.address, p.created_at, p.status::text, p.seller_id, p.listing_price_mode, p.sale_price::text AS sale_price, p.is_featured AS is_featured, u.full_name AS seller_name, CASE WHEN u.avatar_url LIKE 'data:%' THEN NULL ELSE u.avatar_url END AS seller_avatar, (COALESCE(u.is_verified,false) AND COALESCE(u.phone_verified,false)) AS seller_verified,
         (SELECT l.published_snapshot->'data'->'values' FROM listings l WHERE l.product_id=p.id LIMIT 1) AS attrs,
         (SELECT url FROM product_images WHERE product_id=p.id ORDER BY sort_order LIMIT 1) AS image_url,
-        EXISTS(SELECT 1 FROM listings lv WHERE lv.product_id=p.id AND CASE WHEN jsonb_typeof(lv.published_snapshot->'data'->'videos')='array' THEN jsonb_array_length(lv.published_snapshot->'data'->'videos')>0 ELSE false END) AS has_video
+        EXISTS(SELECT 1 FROM listings lv WHERE lv.product_id=p.id AND (CASE WHEN jsonb_typeof(lv.published_snapshot->'data'->'videos')='array' THEN jsonb_array_length(lv.published_snapshot->'data'->'videos')>0 ELSE false END OR CASE WHEN jsonb_typeof(lv.published_snapshot->'data'->'videoLinks')='array' THEN jsonb_array_length(lv.published_snapshot->'data'->'videoLinks')>0 ELSE false END)) AS has_video
         FROM products p JOIN users u ON u.id=p.seller_id WHERE ${sql} ORDER BY ${order} LIMIT ${limit} OFFSET ${(page - 1) * limit}`, values),
       this.db.query(`SELECT COUNT(*)::int AS n FROM products p WHERE ${sql}`, values),
     ]);
