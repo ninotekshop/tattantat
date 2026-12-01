@@ -1,3 +1,4 @@
+import { videoEmbed, type VideoEmbed } from '../listings/listing-domain';
 import { avatarThumb } from '../storage/avatar';
 import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { ModerationPolicyService } from '../moderation/moderation-policy.service';
@@ -63,6 +64,7 @@ export class ProductsService {
        (SELECT url FROM product_images WHERE product_id = p.id ORDER BY sort_order LIMIT 1) AS image_url,
        COALESCE((SELECT jsonb_agg(url ORDER BY sort_order) FROM product_images WHERE product_id = p.id), '[]'::jsonb) AS images,
        COALESCE((SELECT lc.published_snapshot->'data'->'videos' FROM listings lc WHERE lc.product_id=p.id LIMIT 1), '[]'::jsonb) AS video_ids,
+       COALESCE((SELECT lc.published_snapshot->'data'->'videoLinks' FROM listings lc WHERE lc.product_id=p.id LIMIT 1), '[]'::jsonb) AS video_links,
        EXISTS(SELECT 1 FROM listings lv WHERE lv.product_id=p.id AND CASE WHEN jsonb_typeof(lv.published_snapshot->'data'->'videos')='array' THEN jsonb_array_length(lv.published_snapshot->'data'->'videos')>0 ELSE false END) AS has_video
        FROM products p JOIN users u ON u.id = p.seller_id
        WHERE p.id = $1 AND (p.status = 'ACTIVE' OR p.seller_id = $2::uuid) AND p.deleted_at IS NULL
@@ -185,6 +187,8 @@ export class ProductsService {
   private productPayload(row: ProductRow & { images?: string[] }) {
     const videoIds = Array.isArray((row as any).video_ids) ? ((row as any).video_ids as string[]) : [];
     const prefix = process.env.API_PREFIX ?? 'api/v1';
+    const rawLinks = (row as any).video_links;
+    const videoLinks = (Array.isArray(rawLinks) ? rawLinks : []).map((l: unknown) => videoEmbed(l)).filter((v): v is VideoEmbed => !!v).slice(0, 3);
     return {
       id: row.id,
       viewCount: Number((row as any).view_count ?? 0),
@@ -202,7 +206,8 @@ export class ProductsService {
       sellerAvatar: avatarThumb(row.seller_avatar),
       imageUrl: row.image_url ?? '',
       images: row.images && row.images.length > 0 ? row.images : (row.image_url ? [row.image_url] : []),
-      hasVideo: !!(row as any).has_video || videoIds.length > 0,
+      hasVideo: !!(row as any).has_video || videoIds.length > 0 || videoLinks.length > 0,
+      videoLinks,
       videos: row.listing_id ? videoIds.filter(v => typeof v === 'string').map(v => `/${prefix}/listings/${row.listing_id}/media/${v}`) : [],
       description: row.description ?? null,
       condition: row.condition ?? null,

@@ -17,6 +17,7 @@ export type Product = {
   imageUrl: string;
   images?: string[];
   videos?: string[];
+  videoLinks?: { provider: 'youtube' | 'tiktok' | 'facebook' | 'vimeo'; url: string; embedUrl: string; thumb: string | null }[];
   hasVideo?: boolean;
   description?: string | null;
   condition?: string | null;

@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Camera, Film, ArrowLeft, ArrowRight, Trash2, X } from 'lucide-react';
+import { Camera, Film, Link2, ArrowLeft, ArrowRight, Trash2, X } from 'lucide-react';
 import { ListingMedia, uploadListingMedia } from '../../lib/listings';
+import { videoEmbed } from '../../../backend/src/listings/listing-domain';
 
 async function prepareImage(file: File, square: boolean): Promise<File> {
   const bitmap = await createImageBitmap(file);
@@ -20,8 +21,8 @@ async function prepareImage(file: File, square: boolean): Promise<File> {
   } finally { bitmap.close(); }
 }
 
-export function MediaPicker({ listingId, images, videos, media, disabled, onAdd, onOrder, onRemove, onBusy }: {
-  listingId: string; images: string[]; videos: string[]; media: ListingMedia[]; disabled: boolean;
+export function MediaPicker({ listingId, images, videos, videoLinks = [], onLinks, media, disabled, onAdd, onOrder, onRemove, onBusy }: {
+  listingId: string; images: string[]; videos: string[]; videoLinks?: string[]; onLinks?: (links: string[]) => void; media: ListingMedia[]; disabled: boolean;
   onAdd: (item: ListingMedia) => void; onOrder: (kind:'images'|'videos', ids:string[])=>void;
   onRemove: (item:ListingMedia)=>Promise<void>; onBusy: (busy:boolean)=>void;
 }) {
@@ -30,7 +31,16 @@ export function MediaPicker({ listingId, images, videos, media, disabled, onAdd,
   const [square,setSquare] = useState(false), [preview,setPreview] = useState<ListingMedia|null>(null);
   const [pending,setPending] = useState<File[]>([]), [previewUrl,setPreviewUrl] = useState('');
   const [uploadKind,setUploadKind] = useState<'images'|'videos'>('images');
+  const [linkOpen,setLinkOpen] = useState(false), [linkText,setLinkText] = useState('');
   const busy = progress !== null;
+  function addLink() {
+    setError('');
+    const embed = videoEmbed(linkText);
+    if (!embed) { setError('Link video không hợp lệ. Hỗ trợ YouTube, TikTok, Facebook, Vimeo.'); return; }
+    if (videoLinks.length >= 3) { setError('Tối đa 3 link video.'); return; }
+    if (videoLinks.some(l => videoEmbed(l)?.url === embed.url)) { setError('Link này đã được thêm.'); return; }
+    onLinks?.([...videoLinks, embed.url]); setLinkText(''); setLinkOpen(false);
+  }
   const [pendingUrls,setPendingUrls] = useState<string[]>([]);
   useEffect(()=>{ const urls = pending.map(f=>URL.createObjectURL(f)); setPendingUrls(urls); return ()=>urls.forEach(u=>URL.revokeObjectURL(u)); },[pending]);
   function removePending(index:number){ const next = pending.filter((_,i)=>i!==index); if(!next.length){ clearPending(); } else setPending(next); }
@@ -60,8 +70,10 @@ export function MediaPicker({ listingId, images, videos, media, disabled, onAdd,
     <div className="lf-callout"><Camera size={22}/><div><strong>Ảnh đẹp giúp tin của bạn nổi bật</strong><p>Tối đa 20 ảnh, 3 video. Ảnh đầu tiên là ảnh bìa; dùng mũi tên để sắp xếp.</p></div></div>
     <input ref={input} hidden type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={event=>{pick(event.target.files,'images');event.target.value='';}} />
     <input ref={videoInput} hidden type="file" accept="video/mp4,video/webm" multiple onChange={event=>{pick(event.target.files,'videos');event.target.value='';}} />
-    <div className="lf-media-actions"><button type="button" className="lf-secondary" disabled={disabled||busy||pending.length>0} onClick={()=>input.current?.click()}><Camera size={18}/>Thêm ảnh ({images.length}/20)</button><button type="button" className="lf-secondary" disabled={disabled||busy||pending.length>0} onClick={()=>videoInput.current?.click()}><Film size={18}/>Thêm video ({videos.length}/3)</button></div>
-    <small>Ảnh tối đa 10 MB, tự nén xuống cạnh dài 1.800 px. Video tối đa 50 MB.</small>
+    <div className="lf-media-actions"><button type="button" className="lf-secondary" disabled={disabled||busy||pending.length>0} onClick={()=>input.current?.click()}><Camera size={18}/>Thêm ảnh ({images.length}/20)</button><button type="button" className="lf-secondary" disabled={disabled||busy||pending.length>0} onClick={()=>videoInput.current?.click()}><Film size={18}/>Thêm video ({videos.length}/3)</button>{onLinks && <button type="button" className="lf-secondary" disabled={disabled||busy||pending.length>0||videoLinks.length>=3} onClick={()=>setLinkOpen(v=>!v)}><Link2 size={18}/>Dán link video ({videoLinks.length}/3)</button>}</div>
+    {linkOpen && <div className="lf-media-actions" style={{alignItems:'center'}}><input type="url" value={linkText} onChange={e=>setLinkText(e.target.value)} onKeyDown={e=>{ if(e.key==='Enter'){ e.preventDefault(); addLink(); } }} placeholder="Dán link YouTube, TikTok, Facebook hoặc Vimeo" maxLength={300} style={{flex:'1 1 260px',padding:'10px 12px',border:'1px solid #cbd5e1',borderRadius:8}} aria-label="Link video"/><button type="button" className="lf-primary" onClick={addLink}>Thêm link</button></div>}
+    {videoLinks.length>0 && <ul className="lf-video-links" style={{listStyle:'none',padding:0,margin:'8px 0',display:'grid',gap:6}}>{videoLinks.map((l,i)=>{ const e=videoEmbed(l); return <li key={l} style={{display:'flex',alignItems:'center',gap:8,padding:'8px 10px',border:'1px solid #e2e8f0',borderRadius:8}}><Link2 size={16}/><span style={{flex:1,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}><b style={{textTransform:'capitalize'}}>{e?.provider}</b> · {l}</span><button type="button" className="lf-secondary" disabled={disabled} onClick={()=>onLinks?.(videoLinks.filter((_,j)=>j!==i))} aria-label="Xóa link video"><Trash2 size={14}/></button></li>; })}</ul>}
+    <small>Ảnh tối đa 10 MB, tự nén xuống cạnh dài 1.800 px. Video tối đa 50 MB. Muốn tiết kiệm dung lượng, hãy dán link video từ YouTube, TikTok, Facebook hoặc Vimeo (tối đa 3 link).</small>
     {pending.length>0 && <div className="lf-upload-review"><h3>Xem trước tệp tải lên</h3><div className="lf-pending-grid">{pending.map((file,i)=><div key={file.name+i} className="lf-pending-tile">{uploadKind==='images' ? <img src={pendingUrls[i]} alt={file.name} style={{objectFit:square?'cover':'contain'}}/> : <video src={pendingUrls[i]} muted />}<button type="button" className="lf-pending-x" disabled={busy} onClick={()=>removePending(i)} aria-label={`Bỏ ${file.name}`}><X size={14}/></button></div>)}</div><p>{pending.length} tệp đã chọn</p>{uploadKind==='images' && <label className="lf-check"><input type="checkbox" checked={square} disabled={busy} onChange={event=>setSquare(event.target.checked)}/>Cắt vuông từ tâm cho các ảnh đã chọn</label>}<div className="lf-media-actions"><button type="button" className="lf-primary" disabled={busy} onClick={upload}>Tải lên</button><button type="button" className="lf-secondary" disabled={busy} onClick={clearPending}>Hủy</button></div></div>}
     {busy && <div role="status"><progress max={100} value={progress??0}/><p>Đang tải lên… {progress}%</p></div>}
     {error && <p role="alert" className="lf-error">{error}</p>}

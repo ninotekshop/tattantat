@@ -228,7 +228,12 @@ export default function ProductDetailPage() {
 
   // Album chung: ảnh trước, video sau (ảnh giữ nguyên chỉ số cho khung xem phóng to)
   const videos = product.videos ?? [];
-  const media: { type: 'image' | 'video'; src: string }[] = [...images.map(src => ({ type: 'image' as const, src })), ...videos.map(src => ({ type: 'video' as const, src }))];
+  const embeds = product.videoLinks ?? [];
+  const media: { type: 'image' | 'video' | 'embed'; src: string; thumb?: string | null; label?: string }[] = [
+    ...images.map(src => ({ type: 'image' as const, src })),
+    ...videos.map(src => ({ type: 'video' as const, src })),
+    ...embeds.map(e => ({ type: 'embed' as const, src: e.embedUrl, thumb: e.thumb, label: e.provider })),
+  ];
   const current = media[Math.min(selectedImgIndex, media.length - 1)];
 
   const hotProducts = allProducts.filter(p => p.id !== product.id).slice(0, 5);
@@ -329,6 +334,11 @@ export default function ProductDetailPage() {
                       <Maximize size={16} /> Xem phóng to
                     </div>
                   </div>
+                ) : current.type === 'embed' ? (
+                  <div className="main-image-wrapper" style={{ cursor: 'default', background: '#000' }}>
+                    <iframe key={current.src} src={current.src} title="Video giới thiệu sản phẩm" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" style={{ width: '100%', height: '100%', border: 0 }} />
+                    <span className="img-counter-badge" style={{ pointerEvents: 'none' }}>Video · {selectedImgIndex + 1} / {media.length}</span>
+                  </div>
                 ) : (
                   <div className="main-image-wrapper" style={{ cursor: 'default', background: '#000' }}>
                     <video key={current.src} src={current.src} controls playsInline preload="metadata" style={{ width: '100%', height: '100%', objectFit: 'contain', background: '#000' }}>
@@ -343,12 +353,17 @@ export default function ProductDetailPage() {
                     <button
                       key={m.src + idx}
                       className={`thumb-btn ${selectedImgIndex === idx ? 'active' : ''}`}
-                      style={m.type === 'video' ? { position: 'relative' } : undefined}
+                      style={m.type !== 'image' ? { position: 'relative' } : undefined}
                       onClick={() => setSelectedImgIndex(idx)}
-                      aria-label={m.type === 'video' ? 'Xem video' : `Xem ảnh ${idx + 1}`}
+                      aria-label={m.type !== 'image' ? 'Xem video' : `Xem ảnh ${idx + 1}`}
                     >
                       {m.type === 'image'
                         ? <img src={m.src} alt="" />
+                        : m.type === 'embed'
+                        ? <>
+                            {m.thumb ? <img src={m.thumb} alt="" /> : <span style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', background: '#111', color: '#fff', fontSize: 11, textTransform: 'capitalize' }}>{m.label}</span>}
+                            <span style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', background: 'rgba(0,0,0,.35)', color: '#fff', pointerEvents: 'none' }}><Play size={20} fill="#fff" /></span>
+                          </>
                         : <>
                             <video src={m.src + '#t=0.1'} muted preload="metadata" playsInline tabIndex={-1} style={{ width: '100%', height: '100%', objectFit: 'cover', background: '#111', pointerEvents: 'none' }} />
                             <span style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', background: 'rgba(0,0,0,.35)', color: '#fff', pointerEvents: 'none' }}><Play size={20} fill="#fff" /></span>

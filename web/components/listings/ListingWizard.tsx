@@ -422,7 +422,7 @@ export function ListingWizard() {
     }
 
     const all = validateListing(current.current, template, true);
-    const keys = step === 1 ? ['title', 'condition', 'description', 'values.'] : step === 2 ? ['images', 'videos'] : step === 3 ? ['price', 'salePrice', 'priceMode', 'location'] : step === 4 ? ['contact'] : [];
+    const keys = step === 1 ? ['title', 'condition', 'description', 'values.'] : step === 2 ? ['images', 'videos', 'videoLinks'] : step === 3 ? ['price', 'salePrice', 'priceMode', 'location'] : step === 4 ? ['contact'] : [];
     const relevant = Object.fromEntries(
       Object.entries(all).filter(([k]) => keys.some(prefix => k === prefix || k.startsWith(prefix)) && !template.fields.some(f => k === 'values.' + f.key && ['image', 'video'].includes(f.type)))
     );
@@ -832,6 +832,8 @@ export function ListingWizard() {
                     listingId={listing.id}
                     images={data.images ?? []}
                     videos={data.videos ?? []}
+                    videoLinks={data.videoLinks ?? []}
+                    onLinks={links => patch({ videoLinks: links })}
                     media={media}
                     disabled={disabled}
                     onBusy={setMediaBusy}
@@ -843,6 +845,7 @@ export function ListingWizard() {
                     onRemove={remove}
                   />
                   {fieldError('images')}
+                  {fieldError('videoLinks')}
                 </>
               )}
 
