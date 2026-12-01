@@ -54,6 +54,13 @@ export class LedgerService {
       );
       if (!eligible.rows[0]) throw new BadRequestException('Đơn hàng chưa đủ điều kiện hoàn tất');
       await client.query(`UPDATE products SET status='SOLD',updated_at=NOW() WHERE id=$1 AND status='RESERVED'`, [row.product_id]);
+      await client.query(
+        `INSERT INTO notifications(user_id,type,title,content,reference_type,reference_id)
+         SELECT f.user_id,'FAVORITE_SOLD','Tin bạn lưu đã bán','“'||p.title||'” đã có người mua.','PRODUCT',p.id
+         FROM favorites f JOIN products p ON p.id=f.product_id
+         WHERE f.product_id=$1 AND f.user_id<>$2 AND f.user_id<>$3`,
+        [row.product_id, sellerId, row.buyer_id],
+      ).catch(() => undefined);
       triggerTrustRecalc(sellerId, 'transaction_completed');
       triggerTrustRecalc(row.buyer_id, 'transaction_completed');
 

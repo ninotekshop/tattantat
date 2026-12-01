@@ -701,6 +701,7 @@ export class ListingsService {
       const nextStatus=decision.action==='PENDING_REVIEW'?'PENDING_REVIEW':'ACTIVE';
       let productId=row.product_id;
       let finalStatus=nextStatus;
+      let priceDrop:{from:number;to:number}|null=null;
       if(!productId) {
         const plan=(await client.query(`SELECT max_listings_snapshot AS max FROM subscriptions WHERE seller_id=$1 AND status='ACTIVE' AND (ends_at IS NULL OR ends_at>now()) ORDER BY created_at DESC LIMIT 1`,[sellerId])).rows[0];
         const max=plan?plan.max:10;
@@ -709,12 +710,18 @@ export class ListingsService {
         productId=(await client.query(`INSERT INTO products(seller_id,category_id,title,slug,description,price,condition,status,published_at,address,listing_price_mode,listing_negotiable,sale_price)
           VALUES($1,$2,$3,$4,$5,$6,$7::product_condition,$11::product_status,CASE WHEN $11='ACTIVE' THEN now() ELSE NULL END,$8,$9,$10,$12) RETURNING id`,[sellerId,row.category_id,data.title!.trim(),'listing-'+id,data.description,price,data.condition??'NEW',address,data.priceMode,data.negotiable??false,nextStatus,salePrice])).rows[0].id;
       } else {
+        const before=(await client.query(`SELECT price::numeric AS price, sale_price::numeric AS sale_price, status::text AS status FROM products WHERE id=$1`,[productId])).rows[0];
         const updated=await client.query(`UPDATE products SET title=$3,description=$4,price=$5,condition=$6::product_condition,address=$7,listing_price_mode=$8,listing_negotiable=$9,sale_price=$11,updated_at=now(),
           status=(CASE WHEN status IN ('PENDING_REVIEW','REJECTED') THEN $10 WHEN status='ACTIVE' AND $10='PENDING_REVIEW' THEN 'PENDING_REVIEW' ELSE status::text END)::product_status,
           published_at=CASE WHEN status IN ('PENDING_REVIEW','REJECTED') AND $10='ACTIVE' THEN COALESCE(published_at,now()) ELSE published_at END
           WHERE id=$1 AND seller_id=$2 AND status IN ('ACTIVE','HIDDEN','PENDING_REVIEW','REJECTED') AND deleted_at IS NULL RETURNING id, status::text AS status`,[productId,sellerId,data.title!.trim(),data.description,price,data.condition??'NEW',address,data.priceMode,data.negotiable??false,nextStatus,salePrice]);
         if(!updated.rows.length) throw new ConflictException('Tin đang có giao dịch hoặc không thể chỉnh sửa.');
         finalStatus=updated.rows[0].status;
+        if(before&&before.status==='ACTIVE'&&finalStatus==='ACTIVE'){
+          const oldEff=before.sale_price!=null&&Number(before.sale_price)>0?Number(before.sale_price):Number(before.price);
+          const newEff=salePrice!=null&&Number(salePrice)>0?Number(salePrice):Number(price);
+          if(newEff>0&&oldEff>0&&newEff<oldEff) priceDrop={from:oldEff,to:newEff};
+        }
       }
       await client.query('DELETE FROM product_images WHERE product_id=$1',[productId]);
       for(const [index,mediaId] of data.images!.entries()) await client.query('INSERT INTO product_images(product_id,url,sort_order) VALUES($1,$2,$3)',[productId,this.mediaPath(id,mediaId),index]);
@@ -723,6 +730,11 @@ export class ListingsService {
       await this.audit(client,sellerId,'LISTING_PUBLISHED',id,{revision,productId});
       if(this.policy) await this.policy.logEvent(productId!,'AUTO',finalStatus==='PENDING_REVIEW'?'PENDING_REVIEW':'APPROVED',decision.reasons,sellerId,client);
       if(finalStatus==='PENDING_REVIEW'&&this.notifications) void this.notifications.create(sellerId,'LISTING_PENDING','Tin đăng đang chờ duyệt',`Tin “${data.title}” đã được gửi và đang chờ quản trị viên duyệt. Bạn sẽ nhận thông báo khi có kết quả.`,'PRODUCT',productId!).catch(()=>undefined);
+      if(priceDrop&&this.notifications){
+        const fmt=(n:number)=>new Intl.NumberFormat('vi-VN').format(n)+'đ';
+        const favs=(await client.query(`SELECT user_id FROM favorites WHERE product_id=$1 AND user_id<>$2`,[productId,sellerId])).rows as {user_id:string}[];
+        for(const f of favs) void this.notifications.create(f.user_id,'PRICE_DROP','Tin bạn lưu vừa giảm giá',`“${data.title}” giảm từ ${fmt(priceDrop.from)} xuống ${fmt(priceDrop.to)}.`,'PRODUCT',productId!).catch(()=>undefined);
+      }
       return envelope({id,productId,status:'PUBLISHED',moderation:finalStatus});
     });
   }

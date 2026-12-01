@@ -20,7 +20,7 @@ export function categoryOf(type: string): Category | null {
   if (/^(ACCOUNT_|IDENTITY_|REVIEW_)/.test(type)) return 'account';
   if (/^CHAT_|^MESSAGE/.test(type)) return 'messages';
   if (/^LISTING_/.test(type)) return 'listings';
-  if (type === 'SAVED_SEARCH') return 'alerts';
+  if (type === 'SAVED_SEARCH' || type === 'PRICE_DROP' || type === 'FAVORITE_SOLD') return 'alerts';
   if (/^(SUBSCRIPTION_|PROMOTION_|AD_|ADVERTISING|TOPUP_)/.test(type)) return 'billing';
   return 'account';
 }
