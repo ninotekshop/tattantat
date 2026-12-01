@@ -15,7 +15,8 @@ import { ProductTools } from '../../../components/vertical/ProductTools';
 import TrustBadge from '../../../components/TrustBadge';
 import './listing-detail.css';
 import { hasSale, OldPrice } from '../../../components/SalePrice';
-import { productKey, productPath } from '../../../lib/slug';
+import { productKey, productPath, shopPath } from '../../../lib/slug';
+import { ShareButtons } from '../../../components/ShareButtons';
 
 function formatCondition(condition?: string | null) {
   if (!condition) return 'Đã qua sử dụng (Tốt)';
@@ -423,9 +424,10 @@ export default function ProductDetailPage() {
           </div>
 
           {/* CARD NGƯỜI BÁN */}
+          <div className="white-card-box" style={{ padding: 14, marginBottom: 12 }}><ShareButtons path={productPath(product)} title={product.title} compact /></div>
           <div className="white-card-box seller-card">
             <div className="seller-card-flex">
-              <Link href={`/sellers/${product.sellerId}`} className="seller-left" style={{ textDecoration: 'none', color: 'inherit' }}>
+              <Link href={shopPath({ id: product.sellerId, name: product.sellerName })} className="seller-left" style={{ textDecoration: 'none', color: 'inherit' }}>
                 {sellerInfo?.user.avatarUrl ? <img src={sellerInfo.user.avatarUrl} alt={product.sellerName} className="seller-avatar-large" /> : <div className="seller-avatar-large" style={{ display: 'grid', placeItems: 'center', background: '#e6f6ed', color: '#007c4b', fontWeight: 800, fontSize: 24 }}>{product.sellerName.slice(0, 1).toUpperCase()}</div>}
                 <div>
                   <div className="seller-name-row">

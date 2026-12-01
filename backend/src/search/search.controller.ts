@@ -13,6 +13,7 @@ export class SearchController {
   constructor(private readonly search: SearchService, private readonly saved: SavedSearchesService, private readonly specs: SpecsService) {}
   @Get('search/products') @UseGuards(OptionalJwtAuthGuard)
   products(@Req() r: { user?: { id: string }; ip?: string }, @Query() q: Record<string, unknown>) { return this.search.search(q, r.user?.id, r.user?.id ?? r.ip ?? null); }
+  @Get('shops/:key') shop(@Param('key') key: string) { return this.search.shop(key); }
   @Get('search/hot-keywords') hot() { return this.search.hotKeywords(8); }
   @Get('search/specs/:id') productSpecs(@Param('id') id: string) { return this.specs.specs(id); }
   @Get('search/market/:id') market(@Param('id') id: string) { return this.specs.market(id); }

@@ -5,7 +5,7 @@ import { SUGGESTED_PROHIBITED_KEYWORDS } from '../moderation/moderation-policy.s
 import { compactLocation, convertAddress, locationSearchTerms } from '../geo/vn-merge';
 
 export type AttrFilter = { min?: number; max?: number; eq?: string[] };
-export type SearchParams = { q?: string; categoryId?: number; categorySlug?: string; attrs?: Record<string, AttrFilter>; minPrice?: number; maxPrice?: number; condition?: string; location?: string; verified?: boolean; sort?: string; page?: number; limit?: number; since?: string };
+export type SearchParams = { q?: string; categoryId?: number; categorySlug?: string; attrs?: Record<string, AttrFilter>; minPrice?: number; maxPrice?: number; condition?: string; location?: string; verified?: boolean; sort?: string; page?: number; limit?: number; since?: string; sellerId?: string };
 const CONDITIONS = ['NEW', 'LIKE_NEW', 'USED_GOOD', 'USED_FAIR', 'FOR_PARTS'];
 const SORTS: Record<string, string> = { new: 'p.is_featured DESC, p.published_at DESC NULLS LAST, p.id', old: 'p.published_at ASC NULLS LAST, p.id', price_asc: 'p.price ASC, p.id', price_desc: 'p.price DESC, p.id' };
 
@@ -35,7 +35,8 @@ export function sanitizeParams(raw: Record<string, unknown>): SearchParams {
   if (condition && !CONDITIONS.includes(condition)) throw new BadRequestException('Tình trạng không hợp lệ');
   const categorySlug = str(raw.categorySlug, 60);
   if (categorySlug && !/^[a-z0-9-]+$/.test(categorySlug)) throw new BadRequestException('Danh mục không hợp lệ');
-  const p: SearchParams = { categorySlug, attrs: parseAttrs(raw.attrs), q: str(raw.q, 100), categoryId: num(raw.categoryId, 'Danh mục', 1, 1e9), minPrice: num(raw.minPrice, 'Giá tối thiểu'), maxPrice: num(raw.maxPrice, 'Giá tối đa'), condition, location: str(raw.location, 80), verified: raw.verified === true || raw.verified === 'true' || raw.verified === '1', sort: str(raw.sort, 12) };
+  const p: SearchParams = { categorySlug, attrs: parseAttrs(raw.attrs), q: str(raw.q, 100), categoryId: num(raw.categoryId, 'Danh mục', 1, 1e9), minPrice: num(raw.minPrice, 'Giá tối thiểu'), maxPrice: num(raw.maxPrice, 'Giá tối đa'), condition, location: str(raw.location, 80), verified: raw.verified === true || raw.verified === 'true' || raw.verified === '1', sort: str(raw.sort, 12), sellerId: str(raw.sellerId, 36) };
+  if (p.sellerId && !/^[0-9a-f-]{36}$/i.test(p.sellerId)) throw new BadRequestException('Mã người bán không hợp lệ');
   if (p.categoryId !== undefined && !Number.isInteger(p.categoryId)) throw new BadRequestException('Danh mục không hợp lệ');
   if (p.minPrice !== undefined && p.maxPrice !== undefined && p.minPrice > p.maxPrice) throw new BadRequestException('Khoảng giá không hợp lệ');
   if (p.location && /toàn quốc/i.test(p.location)) p.location = undefined;
@@ -87,6 +88,7 @@ export class SearchService implements OnModuleInit {
       }
       if (conds.length) where.push(`EXISTS (SELECT 1 FROM listings l WHERE l.product_id=p.id AND ${conds.join(' AND ')})`);
     }
+    if (p.sellerId) where.push(`p.seller_id = ${add(p.sellerId)}::uuid`);
     if (p.minPrice !== undefined) where.push(`p.price >= ${add(p.minPrice)}`);
     if (p.maxPrice !== undefined) where.push(`p.price <= ${add(p.maxPrice)}`);
     if (p.condition) where.push(`p.condition::text = ${add(p.condition)}`);
@@ -122,6 +124,19 @@ export class SearchService implements OnModuleInit {
   }
 
   private readonly recentSearchers = new Map<string, number>();
+
+  /** Thông tin công khai của cửa hàng/người bán: tra theo mã đầy đủ hoặc 8 ký tự đầu của mã (dùng trong đường dẫn /cua-hang/<ten>-<ma8>). */
+  async shop(key: string) {
+    const k = (key ?? '').toLowerCase();
+    if (!/^[0-9a-f]{8}$/.test(k) && !/^[0-9a-f-]{36}$/.test(k)) throw new BadRequestException('Mã cửa hàng không hợp lệ');
+    const r = await this.db.query(
+      `SELECT u.id::text AS id, u.full_name, u.avatar_url, (COALESCE(u.is_verified,false) AND COALESCE(u.phone_verified,false)) AS verified, u.created_at,
+        (SELECT COUNT(*)::int FROM products p WHERE p.seller_id=u.id AND p.status='ACTIVE' AND p.deleted_at IS NULL) AS active_listings
+       FROM users u WHERE u.status='ACTIVE' AND u.id::text LIKE $1 LIMIT 2`, [k.length === 8 ? k + '%' : k]);
+    if (r.rows.length !== 1) return { success: false, data: null, message: 'Không tìm thấy cửa hàng', errorCode: 'NOT_FOUND' };
+    const u = r.rows[0];
+    return { success: true, data: { id: u.id, name: u.full_name || 'Thành viên', avatarUrl: avatarThumb(u.avatar_url), verified: !!u.verified, joinedAt: u.created_at, activeListings: u.active_listings }, message: null, errorCode: null };
+  }
 
   /** Ghi nhận từ khóa người dùng thực sự tìm (chỉ trang đầu, có kết quả) để làm "Từ khóa HOT". */
   private async recordKeyword(q: string | undefined, page: number, total: number, searcher?: string | null) {

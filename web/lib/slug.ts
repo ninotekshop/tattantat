@@ -30,3 +30,12 @@ export function productKey(param: string): string {
   const m = v.match(/(?:^|-)([0-9a-f]{8})$/i);
   return m ? m[1].toLowerCase() : v;
 }
+
+/** Cửa hàng/người bán: /cua-hang/<ten-khong-dau>-<8 ký tự đầu của mã> */
+export function shopSegment(s: { id: string; name?: string | null }): string {
+  const id = String(s.id);
+  const slug = slugify(s.name, 40);
+  return slug && UUID.test(id) ? `${slug}-${id.slice(0, 8).toLowerCase()}` : id;
+}
+export const shopPath = (s: { id: string; name?: string | null }) => '/cua-hang/' + shopSegment(s);
+export const shopKey = productKey;
