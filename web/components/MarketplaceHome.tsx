@@ -445,10 +445,17 @@ export function MarketplaceHome({ query = '', group = '', sort = '', view = '', 
     }
   };
 
+  /** Tìm kiếm rồi cuộn xuống khu vực kết quả (kết quả nằm dưới banner nên nếu không cuộn người dùng tưởng chưa có phản ứng). */
+  function goSearch(q: string) {
+    setSearchQuery(q);
+    setShowSuggestions(false);
+    router.push('/?q=' + encodeURIComponent(q));
+    setTimeout(() => document.getElementById('ket-qua')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+  }
+
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
-    setShowSuggestions(false);
-    router.push('/?q=' + encodeURIComponent(searchQuery));
+    goSearch(searchQuery);
   }
 
   const cats = CATEGORY_ENGINE_TAXONOMY.map(cat => ({
@@ -583,11 +590,7 @@ export function MarketplaceHome({ query = '', group = '', sort = '', view = '', 
                       <div
                         key={sug}
                         className="suggestion-item"
-                        onClick={() => {
-                          setSearchQuery(sug);
-                          setShowSuggestions(false);
-                          router.push('/?q=' + encodeURIComponent(sug));
-                        }}
+                        onClick={() => goSearch(sug)}
                       >
                         <Search size={15} color="#00a65a" /> {sug}
                       </div>
@@ -600,7 +603,7 @@ export function MarketplaceHome({ query = '', group = '', sort = '', view = '', 
               <div className="hero-quick-keywords" style={{ justifyContent: 'center', textAlign: 'center', width: '100%', marginTop: 14 }}>
                 <span style={{ fontWeight: 700, color: '#ffffff', textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}><Ic i={Flame}/>Từ khóa HOT:</span>
                 {hotKeywords.map(k => (
-                  <button key={k} onClick={() => { setSearchQuery(k); router.push(`/?q=${encodeURIComponent(k)}`); }}>{k}</button>
+                  <button key={k} onClick={() => goSearch(k)}>{k}</button>
                 ))}
               </div>
             </div>
@@ -645,8 +648,9 @@ export function MarketplaceHome({ query = '', group = '', sort = '', view = '', 
       </section>
 
       {/* TABBED EXPLORE PRODUCTS SECTION - LEFT ALIGNED TABS & COMPACT VIEW SWITCHER ON SAME ROW */}
-      <section className="shell" style={{ marginBottom: 40 }}>
+      <section id="ket-qua" className="shell" style={{ marginBottom: 40, scrollMarginTop: 80 }}>
         <div className="white-card-box" style={{ padding: '18px 20px' }}>
+          {query && <div style={{ marginBottom: 12, fontSize: 15, color: '#334155' }}>Kết quả tìm kiếm cho <b>“{query}”</b></div>}
           {/* SINGLE HEADER ROW: LEFT-ALIGNED COMPACT TABS + RIGHT-ALIGNED ICON-ONLY SWITCHER */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 16, borderBottom: '1px solid #f1f5f9', paddingBottom: 12 }}>
             <div className="tabbed-header-left" style={{ display: 'flex', gap: 6, overflowX: 'auto', scrollbarWidth: 'none', padding: '2px 0', alignItems: 'center', flex: 1 }}>
