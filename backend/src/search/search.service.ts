@@ -143,8 +143,8 @@ export class SearchService implements OnModuleInit {
   }
 
   /** Từ khóa được tìm nhiều nhất 30 ngày gần đây; thiếu thì bổ sung bằng từ khóa mặc định. */
-  async hotKeywords(limit = 6) {
-    const fallback = ['iPhone 15', 'Honda Vision', 'Chung cư Quy Nhơn', 'Tủ lạnh Inverter', 'Máy ảnh Canon', 'Laptop cũ'];
+  async hotKeywords(limit = 8) {
+    const fallback = ['PS5', 'GTA 6', 'DJI Pocket 3', 'DJI Pocket 4', 'Nintendo Switch 2', 'iPhone 17', 'Máy ảnh Canon', 'Honda Vision', 'Chung cư Quy Nhơn', 'Laptop cũ'];
     let rows: Array<{ keyword: string }> = [];
     try {
       rows = (await this.db.query(`SELECT keyword FROM search_keyword_stats WHERE last_at > now() - interval '30 days' AND hits >= 2 ORDER BY hits DESC, last_at DESC LIMIT $1`, [limit * 3])).rows as Array<{ keyword: string }>;

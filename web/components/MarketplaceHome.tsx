@@ -275,7 +275,7 @@ export function MarketplaceHome({ query = '', group = '', sort = '', view = '', 
   const [saveMsg, setSaveMsg] = useState('');
 
   // Chế độ xem mặc định: GRID_6 (6 tin/dòng)
-  const [hotKeywords, setHotKeywords] = useState<string[]>(['iPhone 15', 'Honda Vision', 'Chung cư Quy Nhơn', 'Tủ lạnh Inverter']);
+  const [hotKeywords, setHotKeywords] = useState<string[]>(['PS5', 'GTA 6', 'DJI Pocket 3', 'DJI Pocket 4', 'Nintendo Switch 2', 'iPhone 17', 'Máy ảnh Canon', 'Honda Vision']);
   useEffect(() => { let on = true; api.hotKeywords().then(r => { if (on && Array.isArray(r) && r.length) setHotKeywords(r); }).catch(() => {}); return () => { on = false; }; }, []);
   const [viewMode, setViewMode] = useState<'GRID_6' | 'GRID_4' | 'LIST'>('GRID_6');
 
