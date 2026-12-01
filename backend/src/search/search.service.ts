@@ -1,6 +1,7 @@
 import { avatarThumb } from '../storage/avatar';
 import { BadRequestException, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
+import { SUGGESTED_PROHIBITED_KEYWORDS } from '../moderation/moderation-policy.service';
 import { compactLocation, convertAddress, locationSearchTerms } from '../geo/vn-merge';
 
 export type AttrFilter = { min?: number; max?: number; eq?: string[] };
@@ -40,6 +41,11 @@ export function sanitizeParams(raw: Record<string, unknown>): SearchParams {
   if (p.location && /toàn quốc/i.test(p.location)) p.location = undefined;
   return p;
 }
+
+/** Từ khóa nhạy cảm/bị cấm (dùng chung danh sách của kiểm duyệt) không được ghi nhận và không hiển thị làm "Từ khóa HOT". */
+const plainKw = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+const BLOCKED_PLAIN = SUGGESTED_PROHIBITED_KEYWORDS.map(plainKw);
+const isBlockedKeyword = (kw: string) => { const p = plainKw(kw); return BLOCKED_PLAIN.some(b => b && p.includes(b)); };
 
 @Injectable()
 export class SearchService implements OnModuleInit {
@@ -96,7 +102,7 @@ export class SearchService implements OnModuleInit {
     return { sql: where.join(' AND '), values };
   }
 
-  async search(raw: Record<string, unknown>, viewerId?: string | null) {
+  async search(raw: Record<string, unknown>, viewerId?: string | null, searcher?: string | null) {
     const p = sanitizeParams(raw);
     const limit = Math.min(48, Math.max(1, Math.floor(Number(raw.limit) || 24)));
     const page = Math.min(500, Math.max(1, Math.floor(Number(raw.page) || 1)));
@@ -111,14 +117,26 @@ export class SearchService implements OnModuleInit {
       this.db.query(`SELECT COUNT(*)::int AS n FROM products p WHERE ${sql}`, values),
     ]);
     const items = rows.rows.map((row: any) => ({ id: row.id, title: row.title, price: row.price, salePrice: row.sale_price ?? null, priceMode: row.listing_price_mode ?? 'FIXED', location: (row.address ? (compactLocation(row.address) ?? convertAddress(row.address) ?? row.address) : null) ?? 'Chưa cập nhật', postedAt: row.created_at, sellerId: row.seller_id, sellerName: row.seller_name, isFeatured: !!row.is_featured, sellerAvatar: avatarThumb(row.seller_avatar), sellerVerified: row.seller_verified, attrs: row.attrs ?? {}, imageUrl: row.image_url ?? '', hasVideo: !!row.has_video, images: row.image_url ? [row.image_url] : [], status: row.status }));
-    void this.recordKeyword(p.q, page, total.rows[0].n as number);
+    void this.recordKeyword(p.q, page, total.rows[0].n as number, searcher);
     return { success: true, data: { items, total: total.rows[0].n as number, page, limit }, message: null, errorCode: null };
   }
 
+  private readonly recentSearchers = new Map<string, number>();
+
   /** Ghi nhận từ khóa người dùng thực sự tìm (chỉ trang đầu, có kết quả) để làm "Từ khóa HOT". */
-  private async recordKeyword(q: string | undefined, page: number, total: number) {
+  private async recordKeyword(q: string | undefined, page: number, total: number, searcher?: string | null) {
     const key = (q ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
     if (page !== 1 || total < 1 || key.length < 2 || key.length > 40 || /[<>@]|\d{8,}/.test(key)) return;
+    if (isBlockedKeyword(key)) return;
+    // Chống đẩy từ khóa: mỗi người (tài khoản hoặc địa chỉ IP) chỉ được tính 1 lượt cho cùng một từ khóa trong 24 giờ.
+    if (searcher) {
+      const now = Date.now();
+      const id = searcher + '|' + key;
+      const prev = this.recentSearchers.get(id);
+      if (prev && now - prev < 24 * 3600_000) return;
+      if (this.recentSearchers.size > 20000) { for (const [k, at] of this.recentSearchers) if (now - at >= 24 * 3600_000) this.recentSearchers.delete(k); if (this.recentSearchers.size > 20000) this.recentSearchers.clear(); }
+      this.recentSearchers.set(id, now);
+    }
     try {
       await this.db.query(`INSERT INTO search_keyword_stats(keyword,hits,last_at) VALUES($1,1,now()) ON CONFLICT(keyword) DO UPDATE SET hits=search_keyword_stats.hits+1, last_at=now()`, [key]);
     } catch { /* thống kê là phụ, không ảnh hưởng tìm kiếm */ }
@@ -129,9 +147,9 @@ export class SearchService implements OnModuleInit {
     const fallback = ['iPhone 15', 'Honda Vision', 'Chung cư Quy Nhơn', 'Tủ lạnh Inverter', 'Máy ảnh Canon', 'Laptop cũ'];
     let rows: Array<{ keyword: string }> = [];
     try {
-      rows = (await this.db.query(`SELECT keyword FROM search_keyword_stats WHERE last_at > now() - interval '30 days' AND hits >= 2 ORDER BY hits DESC, last_at DESC LIMIT $1`, [limit])).rows as Array<{ keyword: string }>;
+      rows = (await this.db.query(`SELECT keyword FROM search_keyword_stats WHERE last_at > now() - interval '30 days' AND hits >= 2 ORDER BY hits DESC, last_at DESC LIMIT $1`, [limit * 3])).rows as Array<{ keyword: string }>;
     } catch { /* dùng mặc định */ }
-    const out = rows.map(r => r.keyword);
+    const out = rows.map(r => r.keyword).filter(k => !isBlockedKeyword(k));
     for (const k of fallback) { if (out.length >= limit) break; if (!out.some(o => o.toLowerCase() === k.toLowerCase())) out.push(k); }
     return { success: true, data: out.slice(0, limit), message: null, errorCode: null };
   }
