@@ -136,7 +136,7 @@ export class ProductsService {
     return this.envelope({ id, status: initialStatus });
   }
 
-  async setVisibility(sellerId: string, productId: string, status: 'ACTIVE' | 'HIDDEN') {
+  async setVisibility(sellerId: string, productId: string, status: 'ACTIVE' | 'HIDDEN' | 'SOLD') {
     const updated = await this.database.query<ProductRow>(
       `UPDATE products SET status=$3::product_status, updated_at=NOW()
        WHERE id=$1 AND seller_id=$2 AND deleted_at IS NULL AND status IN ('ACTIVE','HIDDEN')
@@ -144,6 +144,14 @@ export class ProductsService {
       [productId, sellerId, status],
     );
     if (!updated.rows[0]) throw new NotFoundException('Tin đăng không tồn tại hoặc không thể thay đổi trạng thái');
+    if (status === 'SOLD') {
+      await this.database.query(
+        `INSERT INTO notifications(user_id,type,title,content,reference_type,reference_id)
+         SELECT f.user_id,'FAVORITE_SOLD','Tin bạn lưu đã bán','“'||p.title||'” đã có người mua.','PRODUCT',p.id
+         FROM favorites f JOIN products p ON p.id=f.product_id WHERE f.product_id=$1 AND f.user_id<>$2`,
+        [productId, sellerId],
+      ).catch(() => undefined);
+    }
     return this.envelope({ id: updated.rows[0].id, status: updated.rows[0].status });
   }
 

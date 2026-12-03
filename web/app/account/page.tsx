@@ -125,6 +125,7 @@ function Account({ session }: { session: WebSession }) {
                   {p.listingId && <a className="ac-btn sm" href={'/dang-tin?listing=' + p.listingId}><Pencil size={14} />Sửa</a>}
                   {p.listingId && <button className="ac-btn sm" disabled={busy} onClick={() => void duplicateListing(p.listingId!)}><Copy size={14} />Sao chép</button>}
                   <span className="ac-break" />
+                  {['ACTIVE', 'HIDDEN'].includes(p.status || '') && <button className="ac-btn sm" disabled={busy} onClick={() => { if (window.confirm('Đánh dấu "' + (p.title || '') + '" là đã bán? Tin sẽ ngừng hiển thị để mua và không thể bật lại.')) void action(productPath(p) + '/status', 'PATCH', { status: 'SOLD' }); }}><BadgeCheck size={14} />Đã bán</button>}
                   {['ACTIVE', 'HIDDEN'].includes(p.status || '') && <button className="ac-btn sm" disabled={busy} onClick={() => action(productPath(p) + '/status', 'PATCH', { status: p.status === 'ACTIVE' ? 'HIDDEN' : 'ACTIVE' })}>{p.status === 'ACTIVE' ? <><EyeOff size={14} />Ẩn</> : <><Eye size={14} />Hiện</>}</button>}
                   {p.listingId && <button className="ac-btn sm danger" disabled={busy} onClick={() => { if (window.confirm('Xóa tin "' + (p.title || '') + '"? Tin sẽ biến mất khỏi trang và không thể tự khôi phục.')) void action('/listings/' + p.listingId, 'DELETE'); }}><Trash2 size={14} />Xóa</button>}
                 </div>

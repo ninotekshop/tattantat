@@ -12,8 +12,8 @@ export class CreateProductDto {
 /** A seller may temporarily hide a listing and later make it visible again.
  * Other lifecycle states are deliberately managed by their dedicated flows. */
 export class UpdateListingVisibilityDto {
-  @IsEnum(['ACTIVE', 'HIDDEN'] as const)
-  status!: 'ACTIVE' | 'HIDDEN';
+  @IsEnum(['ACTIVE', 'HIDDEN', 'SOLD'] as const)
+  status!: 'ACTIVE' | 'HIDDEN' | 'SOLD';
 }
 
 export class UpdateProductDto {
