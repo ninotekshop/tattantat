@@ -57,6 +57,9 @@ workflows:
         - pattern: "store-v*"
     scripts:
       - *install
+      - name: Phiên bản hiển thị lấy từ tag (app-v1.2.3 -> 1.2.3)
+        script: |
+          case "$CM_TAG" in app-v*|store-v*) echo "APP_VERSION=${CM_TAG#*-v}" >> $CM_ENV ;; esac
       - name: Số build (versionCode) tăng dần theo Google Play
         script: |
           LATEST=$(google-play get-latest-build-number --package-name "$PACKAGE_NAME" --credentials "$GCP_SERVICE_ACCOUNT_CREDENTIALS" 2>/dev/null | grep -oE "[0-9]+" | tail -1 || true); LATEST=${LATEST:-0}; if [ "$LATEST" -lt "$PROJECT_BUILD_NUMBER" ]; then LATEST=$PROJECT_BUILD_NUMBER; fi; if [ "$LATEST" -lt 24 ]; then LATEST=24; fi
@@ -144,6 +147,9 @@ workflows:
         - pattern: "store-v*"
     scripts:
       - *install
+      - name: Phiên bản hiển thị lấy từ tag (app-v1.2.3 -> 1.2.3)
+        script: |
+          case "$CM_TAG" in app-v*|store-v*) echo "APP_VERSION=${CM_TAG#*-v}" >> $CM_ENV ;; esac
       - name: Tệp cấu hình Firebase cho iOS
         script: |
           if [ -z "$IOS_GOOGLE_SERVICES_PLIST" ]; then echo "Thiếu biến IOS_GOOGLE_SERVICES_PLIST"; exit 1; fi
