@@ -9,7 +9,7 @@ import { api, ApiError, media, upload } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { uid } from '@/lib/format';
 import { CONDITIONS, PRICE_MODES, type Listing } from '@/lib/listing';
-import { validateListing, visible, type ListingData } from '@/lib/listing-domain';
+import { validateListing, videoEmbed, visible, type ListingData } from '@/lib/listing-domain';
 import { ALL_PROVINCES } from '@/lib/locations';
 import { provinceLabel, wardLabel, wardsOfDistrict } from '@/lib/vn-merge';
 import { C, R, shadow } from '@/lib/theme';
@@ -29,6 +29,8 @@ export default function Sell() {
   const [cats, setCats] = useState<ListingCategory[] | null>(null);
   const [listing, setListing] = useState<Listing | null>(null);
   const [data, setData] = useState<ListingData>({});
+  const [linkInput, setLinkInput] = useState('');
+  const [linkError, setLinkError] = useState('');
   const [mediaMap, setMediaMap] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [uploading, setUploading] = useState<number | null>(null);
@@ -94,6 +96,15 @@ export default function Sell() {
     }
     setUploading(null);
   };
+  const addLink = () => {
+    const raw = linkInput.trim(); const cur = data.videoLinks ?? [];
+    const v = videoEmbed(raw);
+    if (!v) { setLinkError('Chỉ nhận link YouTube, TikTok, Facebook hoặc Vimeo hợp lệ.'); return; }
+    if (cur.length >= 3) { setLinkError('Tối đa 3 link video.'); return; }
+    if (cur.some(x => videoEmbed(x)?.url === v.url)) { setLinkError('Link này đã được thêm.'); return; }
+    patch({ videoLinks: [...cur, raw] }); setLinkInput(''); setLinkError('');
+  };
+  const removeLink = (i: number) => patch({ videoLinks: (data.videoLinks ?? []).filter((_, j) => j !== i) });
   const removeImage = (id: string) => patch({ images: (data.images ?? []).filter(x => x !== id) });
   const makeCover = (id: string) => patch({ images: [id, ...(data.images ?? []).filter(x => x !== id)] });
 
@@ -194,7 +205,7 @@ export default function Sell() {
   ];
   const cur = Math.min(step, steps.length - 1);
   const key = steps[cur].key;
-  const stepOf = (k: string) => (k === 'images' ? 'images' : ['title', 'description', 'condition'].includes(k) ? 'info' : ['price', 'salePrice', 'priceMode'].includes(k) ? 'price' : k.startsWith('values.') ? 'specs' : 'place');
+  const stepOf = (k: string) => (k === 'images' || k.startsWith('videoLink') ? 'images' : ['title', 'description', 'condition'].includes(k) ? 'info' : ['price', 'salePrice', 'priceMode'].includes(k) ? 'price' : k.startsWith('values.') ? 'specs' : 'place');
   const goTo = (k: string) => { const i = steps.findIndex(s => s.key === k); if (i >= 0) setStep(i); scroll.current?.scrollTo({ y: 0, animated: false }); };
   const move = (i: number) => { setStep(i); scroll.current?.scrollTo({ y: 0, animated: false }); };
 
@@ -256,6 +267,17 @@ export default function Sell() {
             </> : null}
           </View>
           {err('images') ? <Text style={st.err}>{err('images')}</Text> : null}
+          <Text style={st.cardTitle}>Video ({(data.videoLinks ?? []).length}/3)</Text>
+          <Text style={st.help}>Dán link YouTube, TikTok, Facebook hoặc Vimeo — không tốn dung lượng lưu trữ.</Text>
+          {(data.videoLinks ?? []).map((l, i) => <View key={l + i} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text numberOfLines={1} style={{ flex: 1, color: C.ink }}>{videoEmbed(l)?.provider ?? ''} · {l}</Text>
+            <Pressable hitSlop={8} onPress={() => removeLink(i)}><X size={18} color={C.muted} /></Pressable>
+          </View>)}
+          {(data.videoLinks ?? []).length < 3 ? <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
+            <View style={{ flex: 1 }}><Input value={linkInput} onChangeText={v => { setLinkInput(v); setLinkError(''); }} autoCapitalize="none" keyboardType="url" placeholder="https://youtu.be/..." error={linkError} /></View>
+            <Button title="Thêm" onPress={addLink} />
+          </View> : null}
+          {Object.keys(errors).filter(k => k.startsWith('videoLink')).map(k => <Text key={k} style={st.err}>{errors[k]}</Text>)}
         </View> : null}
 
         {key === 'info' ? <View style={st.card}>
@@ -309,6 +331,7 @@ export default function Sell() {
         {key === 'review' ? <View style={st.card}>
           {images[0] ? <Image source={{ uri: mediaMap[images[0]] }} style={st.reviewImg} contentFit="cover" /> : null}
           {row('Ảnh', images.length ? `${images.length} ảnh` : '', 'images')}
+          {(data.videoLinks ?? []).length ? row('Video', `${(data.videoLinks ?? []).length} link`, 'images') : null}
           {row('Tiêu đề', data.title, 'info')}
           {row('Mô tả', data.description, 'info')}
           {t.config.condition !== 'none' ? row('Tình trạng', CONDITIONS.find(([k]) => k === data.condition)?.[1], 'info') : null}

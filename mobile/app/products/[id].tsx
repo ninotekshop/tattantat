@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, FlatList, Pressable, ScrollView, Share, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Alert, FlatList, Linking, Pressable, ScrollView, Share, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { Flag, Heart, MapPin, MessageCircle, Share2, ShieldCheck, Clock } from 'lucide-react-native';
+import { Flag, Heart, PlayCircle, MapPin, MessageCircle, Share2, ShieldCheck, Clock } from 'lucide-react-native';
 import { api, media, SITE_URL } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { timeAgo } from '@/lib/format';
@@ -78,6 +78,12 @@ export default function ProductDetail() {
             renderItem={({ item }) => <Image source={{ uri: item }} style={{ width, height: width, backgroundColor: '#E2E8F0' }} contentFit="cover" />} />
           {images.length > 1 ? <View style={st.counter}><Text style={{ color: C.white, fontWeight: '700', fontSize: 12 }}>{index + 1}/{images.length}</Text></View> : null}
         </View>
+        {p.videoLinks?.length ? <View style={st.block}>
+          <Text style={st.h}>Video</Text>
+          {p.videoLinks.map(v => <Pressable key={v.url} onPress={() => Linking.openURL(v.url).catch(() => undefined)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <PlayCircle size={22} color={C.brand} /><Text style={{ color: C.brand, fontWeight: '700', textTransform: 'capitalize' }}>Xem video {v.provider}</Text>
+          </Pressable>)}
+        </View> : null}
         <View style={st.block}>
           <Text style={st.title}>{p.title}</Text>
           <PriceView price={p.price} salePrice={p.salePrice} mode={p.priceMode} style={st.price} oldSize={14} />
@@ -86,14 +92,15 @@ export default function ProductDetail() {
           {p.condition ? <View style={st.tag}><Text style={st.tagText}>{CONDITION[p.condition] ?? p.condition}</Text></View> : null}
         </View>
         <View style={st.block}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <Pressable onPress={() => Linking.openURL(`${SITE_URL}/cua-hang/${p.sellerId}`).catch(() => undefined)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Avatar name={p.sellerName} url={p.sellerAvatar ? media(p.sellerAvatar) : null} />
             <View style={{ flex: 1 }}>
               <Text style={{ fontWeight: '700', fontSize: 16, color: C.ink }}>{p.sellerName}</Text>
               <Text style={{ color: C.muted, fontSize: 13 }}>{p.sellerVerified ? 'Đã xác thực (SĐT + CCCD)' : 'Chưa xác thực'}</Text>
               <View style={{ marginTop: 3 }}><TrustBadge userId={p.sellerId} /></View>
+              <Text style={{ color: C.brand, fontSize: 13, marginTop: 4, fontWeight: '700' }}>Xem cửa hàng →</Text>
             </View>
-          </View>
+          </Pressable>
         </View>
         {p.description ? <View style={st.block}>
           <Text style={st.h}>Mô tả chi tiết</Text>

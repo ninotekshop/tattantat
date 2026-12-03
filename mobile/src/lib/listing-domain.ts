@@ -16,7 +16,7 @@ export type ListingData = {
   title?: string; description?: string; condition?: string; priceMode?: string; price?: string; salePrice?: string; negotiable?: boolean;
   location?: { province?: string; district?: string; ward?: string; address?: string; hideExact?: boolean; latitude?: number; longitude?: number };
   contact?: { name?: string; phone?: string; email?: string };
-  values?: Record<string, unknown>; images?: string[]; videos?: string[];
+  values?: Record<string, unknown>; images?: string[]; videos?: string[]; videoLinks?: string[];
 };
 export const priceModes = ['FIXED','CONTACT','FREE','HOUR','DAY','MONTH','M2'];
 export const conditions = ['NEW','LIKE_NEW','USED_GOOD','USED_FAIR','FOR_PARTS'];
@@ -93,7 +93,7 @@ export function validateTemplate(input: unknown): string | null {
 export function validateListing(data: unknown, template: Template, publish: boolean): Record<string,string> {
   const errors: Record<string,string> = {};
   if (!record(data)) return { form: 'Dữ liệu tin đăng không hợp lệ.' };
-  const allowed = ['title','description','condition','priceMode','price','salePrice','negotiable','location','contact','values','images','videos'];
+  const allowed = ['title','description','condition','priceMode','price','salePrice','negotiable','location','contact','values','images','videos','videoLinks'];
   if (Object.keys(data).some(key=>!allowed.includes(key))) errors.form = 'Tin đăng chứa thuộc tính không được phép.';
   const text = (key: string, value: unknown, required: boolean, max: number, label: string) => {
     if (blank(value)) { if (publish && required) errors[key] = 'Vui lòng nhập ' + label + '.'; }
@@ -142,6 +142,8 @@ export function validateListing(data: unknown, template: Template, publish: bool
     if (items!==undefined && (!Array.isArray(items) || items.length>max || items.some(id=>!uuid(id)) || new Set(items).size!==items.length)) errors[key]='Danh sách tệp không hợp lệ.';
     if (publish && key==='images' && (!Array.isArray(items)||!items.length)) errors.images='Vui lòng thêm ít nhất 1 hình ảnh.';
   }
+  const links = data.videoLinks;
+  if (links!==undefined && (!Array.isArray(links) || links.length>3 || links.some(link=>!videoEmbed(link)) || new Set(links.map(link=>videoEmbed(link)?.url)).size!==links.length)) errors.videoLinks='Link video không hợp lệ hoặc trùng nhau (hỗ trợ YouTube, TikTok, Facebook, Vimeo; tối đa 3 link).';
   const values = data.values ?? {};
   if (!record(values)) return {...errors,values:'Thông tin sản phẩm không hợp lệ.'};
   for (const key of Object.keys(values)) if (!template.fields.some(field=>field.key===key)) errors['values.'+key]='Trường không có trong biểu mẫu.';
@@ -186,4 +188,41 @@ export function publicData(data: ListingData, template: Template): ListingData {
   if (clean.location && clean.location.hideExact!==false) { delete clean.location.address; delete clean.location.latitude; delete clean.location.longitude; }
   clean.values = Object.fromEntries(template.fields.filter(field=>visible(field,data.values??{},template.fields)).map(field=>[field.key,data.values?.[field.key]]).filter(([,value])=>value!==undefined));
   return clean;
+}
+
+/** Link video nhúng (không tốn dung lượng lưu trữ): chỉ nhận YouTube, TikTok, Facebook, Vimeo; trả về địa chỉ nhúng an toàn do hệ thống dựng, không dùng nguyên link người dùng nhập. */
+export type VideoEmbed = { provider: 'youtube' | 'tiktok' | 'facebook' | 'vimeo'; url: string; embedUrl: string; thumb: string | null };
+export function videoEmbed(raw: unknown): VideoEmbed | null {
+  if (typeof raw !== 'string' || raw.length > 300) return null;
+  let u: URL;
+  try { u = new URL(raw.trim()); } catch { return null; }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+  const host = u.hostname.toLowerCase().replace(/^(www\.|m\.)/, '');
+  const parts = u.pathname.split('/').filter(Boolean);
+  const yt = (id: string | undefined | null) => id && /^[\w-]{11}$/.test(id) ? { provider: 'youtube' as const, url: 'https://www.youtube.com/watch?v=' + id, embedUrl: 'https://www.youtube-nocookie.com/embed/' + id, thumb: 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg' } : null;
+  if (host === 'youtu.be') return yt(parts[0]);
+  if (host === 'youtube.com' || host === 'music.youtube.com') {
+    if (parts[0] === 'watch') return yt(u.searchParams.get('v'));
+    if (['shorts', 'embed', 'live'].includes(parts[0])) return yt(parts[1]);
+    return null;
+  }
+  if (host === 'tiktok.com') {
+    const i = parts.indexOf('video');
+    const id = i >= 0 ? parts[i + 1] : undefined;
+    return id && /^\d{8,25}$/.test(id) ? { provider: 'tiktok', url: 'https://www.tiktok.com/@' + (parts[0]?.startsWith('@') ? parts[0].slice(1) : '_') + '/video/' + id, embedUrl: 'https://www.tiktok.com/embed/v2/' + id, thumb: null } : null;
+  }
+  if (host === 'fb.watch' && parts[0]) {
+    const url = 'https://fb.watch/' + encodeURIComponent(parts[0]) + '/';
+    return { provider: 'facebook', url, embedUrl: 'https://www.facebook.com/plugins/video.php?show_text=false&href=' + encodeURIComponent(url), thumb: null };
+  }
+  if (host === 'facebook.com' || host === 'fb.com') {
+    if (!(parts.includes('videos') || parts.includes('reel') || parts[0] === 'watch' || (parts[0] === 'share' && ['v', 'r'].includes(parts[1])))) return null;
+    const url = 'https://www.facebook.com' + u.pathname + (parts[0] === 'watch' && u.searchParams.get('v') ? '?v=' + encodeURIComponent(u.searchParams.get('v')!) : '');
+    return { provider: 'facebook', url, embedUrl: 'https://www.facebook.com/plugins/video.php?show_text=false&href=' + encodeURIComponent(url), thumb: null };
+  }
+  if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+    const id = parts.find(p => /^\d{6,12}$/.test(p));
+    return id ? { provider: 'vimeo', url: 'https://vimeo.com/' + id, embedUrl: 'https://player.vimeo.com/video/' + id, thumb: null } : null;
+  }
+  return null;
 }
