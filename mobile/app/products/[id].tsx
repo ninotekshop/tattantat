@@ -92,7 +92,7 @@ export default function ProductDetail() {
           {p.condition ? <View style={st.tag}><Text style={st.tagText}>{CONDITION[p.condition] ?? p.condition}</Text></View> : null}
         </View>
         <View style={st.block}>
-          <Pressable onPress={() => Linking.openURL(`${SITE_URL}/cua-hang/${p.sellerId}`).catch(() => undefined)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <Pressable onPress={() => router.push({ pathname: '/shop/[id]', params: { id: p.sellerId } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Avatar name={p.sellerName} url={p.sellerAvatar ? media(p.sellerAvatar) : null} />
             <View style={{ flex: 1 }}>
               <Text style={{ fontWeight: '700', fontSize: 16, color: C.ink }}>{p.sellerName}</Text>

@@ -70,6 +70,7 @@ function Root() {
       <Stack.Screen name="forgot-password" options={{ title: 'Quên mật khẩu' }} />
       <Stack.Screen name="products/[id]" options={{ title: '', headerTransparent: true }} />
       <Stack.Screen name="search" options={{ title: 'Tìm kiếm' }} />
+      <Stack.Screen name="shop/[id]" options={{ title: 'Cửa hàng' }} />
       <Stack.Screen name="chat/[id]" options={{ title: 'Tin nhắn' }} />
       <Stack.Screen name="notifications" options={{ title: 'Thông báo' }} />
       <Stack.Screen name="favorites" options={{ title: 'Tin đã lưu' }} />
