@@ -14,7 +14,7 @@ import AddressBook from '../../components/AddressBook';
 import TrustBadge from '../../components/TrustBadge';
 import ReferralCard from '../../components/ReferralCard';
 import { hasSale, OldPrice } from '../../components/SalePrice';
-import { productPath } from '../../lib/slug';
+import { productPath, shopPath } from '../../lib/slug';
 type Profile = { id: string; full_name: string; avatar_url?: string | null; email: string | null; phone: string | null; phone_verified: boolean };
 type Notice = { id: string; type?: string; title: string; content: string; is_read: boolean; created_at: string; reference_type: string; reference_id: string };
 type Block = { id: string; full_name: string };
@@ -104,6 +104,7 @@ function Account({ session }: { session: WebSession }) {
             <div className="ac-row">
               <button className="ac-btn primary" disabled={busy || name.trim().length < 2}>Lưu hồ sơ</button>
               <a className="ac-btn" href="/xac-minh"><ShieldCheck size={16} />Xác minh tài khoản (SĐT, CCCD)</a>
+              <a className="ac-btn" href={shopPath({ id: profile.id, name: profile.full_name })}><ShoppingBag size={16} />Xem cửa hàng của tôi</a>
             </div>
           </form>}
           {section === 'profile' && profile && <ReferralCard />}
